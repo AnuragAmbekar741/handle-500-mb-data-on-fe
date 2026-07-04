@@ -195,6 +195,25 @@ export async function fetcher<T>(url: string, init?: RequestInit): Promise<T> {
 }
 ```
 
+## Styling
+
+Source of truth: `docs/design.md` — all color, typography, spacing, radius, shadow, and gradient values must come from tokens defined in `src/index.css`.
+
+- **Colors**: Use Tailwind token utilities (`text-ink`, `text-body`, `bg-canvas-soft`, `border-hairline`, `text-link`) — never hardcode hex/rgb/oklch in components.
+- **Typography**: Use composite classes from `index.css` (`.text-display-xl`, `.text-body-md`, `.text-caption-mono`) — never ad-hoc `text-[16px]`, `font-bold`, or arbitrary tracking.
+- **Spacing / radius / shadows**: Use `--spacing-*`, `--radius-*`, `shadow-level-*` Tailwind utilities — not magic numbers.
+- **shadcn/ui**: Prefer semantic shadcn vars (`bg-primary`, `text-muted-foreground`) which are mapped to brand tokens; override with brand utilities only when shadcn semantics don't fit.
+- **Fonts**: Sans via `font-sans` (Inter); mono/code via `font-mono` (JetBrains Mono) or `.text-caption-mono` / `.text-code`.
+
+```tsx
+// Good
+<h1 className="text-display-xl text-ink">Title</h1>
+<p className="text-body-md text-body">Secondary copy</p>
+
+// Bad
+<h1 className="text-[48px] font-semibold text-[#171717]">Title</h1>
+```
+
 ## Import rules
 
 - Use `@/` path alias (`@/*` → `./src/*`).
