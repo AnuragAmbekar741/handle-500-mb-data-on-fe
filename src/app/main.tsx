@@ -2,13 +2,16 @@ import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 
 import "./index.css"
-import App from "./App.tsx"
+import { Router } from "./Router"
+import { QueryProvider } from "@/providers/query/QueryProvider"
 import { ThemeProvider } from "@/providers/theme/ThemeProvider"
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <ThemeProvider>
-      <App />
-    </ThemeProvider>
+    <QueryProvider>
+      <ThemeProvider>
+        <Router />
+      </ThemeProvider>
+    </QueryProvider>
   </StrictMode>
 )
