@@ -150,7 +150,7 @@
   --sidebar-foreground: var(--ink);
   --sidebar-primary: var(--brand-primary);
   --sidebar-primary-foreground: var(--on-primary);
-  --sidebar-accent: var(--canvas-soft-2);
+  --sidebar-accent: var(--hairline);
   --sidebar-accent-foreground: var(--ink);
   --sidebar-border: var(--hairline);
   --sidebar-ring: var(--hairline-strong);
