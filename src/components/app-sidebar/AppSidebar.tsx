@@ -1,4 +1,3 @@
-import { BarChart3, Settings, ShieldAlert } from "lucide-react"
 import { NavLink, useLocation } from "react-router-dom"
 
 import { Logo } from "@/components/logo/Logo"
@@ -14,12 +13,8 @@ import {
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar"
+import { getRoutesBySection } from "@/lib/app-routes"
 import { cn } from "@/lib/utils"
-
-const mainNavItems = [
-  { title: "Analytics", to: "/analytics", icon: BarChart3 },
-  { title: "CVE", to: "/cve", icon: ShieldAlert },
-] as const
 
 const collapsedMenuClass =
   "gap-[var(--space-xs)] group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:gap-[var(--space-xs)]"
@@ -31,6 +26,8 @@ export function AppSidebar() {
   const { pathname } = useLocation()
   const { state } = useSidebar()
   const isCollapsed = state === "collapsed"
+  const mainRoutes = getRoutesBySection("main")
+  const footerRoutes = getRoutesBySection("footer")
 
   return (
     <Sidebar collapsible="icon">
@@ -42,16 +39,16 @@ export function AppSidebar() {
         className={cn("p-[var(--space-sm)]", collapsedSectionPaddingClass)}
       >
         <SidebarMenu className={collapsedMenuClass}>
-          {mainNavItems.map((item) => (
-            <SidebarMenuItem key={item.to}>
+          {mainRoutes.map((route) => (
+            <SidebarMenuItem key={route.path}>
               <SidebarMenuButton
-                render={<NavLink to={item.to} />}
-                isActive={pathname === item.to}
-                tooltip={item.title}
+                render={<NavLink to={route.path} />}
+                isActive={pathname === route.path}
+                tooltip={route.title}
                 className={cn(isCollapsed && "justify-center")}
               >
-                <item.icon />
-                {!isCollapsed && <span>{item.title}</span>}
+                <route.icon />
+                {!isCollapsed && <span>{route.title}</span>}
               </SidebarMenuButton>
             </SidebarMenuItem>
           ))}
@@ -65,17 +62,19 @@ export function AppSidebar() {
         )}
       >
         <SidebarMenu className={collapsedMenuClass}>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              render={<NavLink to="/settings" />}
-              isActive={pathname === "/settings"}
-              tooltip="Settings"
-              className={cn(isCollapsed && "justify-center")}
-            >
-              <Settings />
-              {!isCollapsed && <span>Settings</span>}
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+          {footerRoutes.map((route) => (
+            <SidebarMenuItem key={route.path}>
+              <SidebarMenuButton
+                render={<NavLink to={route.path} />}
+                isActive={pathname === route.path}
+                tooltip={route.title}
+                className={cn(isCollapsed && "justify-center")}
+              >
+                <route.icon />
+                {!isCollapsed && <span>{route.title}</span>}
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
         </SidebarMenu>
       </SidebarFooter>
       <SidebarRail />
