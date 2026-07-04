@@ -22,7 +22,7 @@ const mainNavItems = [
 ] as const
 
 const collapsedMenuClass =
-  "group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:gap-[var(--space-xs)]"
+  "gap-[var(--space-xs)] group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:gap-[var(--space-xs)]"
 
 const collapsedSectionPaddingClass =
   "group-data-[collapsible=icon]:px-[var(--space-xs)] group-data-[collapsible=icon]:py-[var(--space-sm)]"
