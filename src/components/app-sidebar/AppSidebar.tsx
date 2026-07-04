@@ -14,7 +14,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { getRoutesBySection } from "@/lib/app-routes"
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/cn"
 
 const collapsedMenuClass =
   "gap-[var(--space-xs)] group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:gap-[var(--space-xs)]"

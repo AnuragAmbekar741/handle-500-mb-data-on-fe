@@ -4,7 +4,7 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
 } from "@/components/ui/breadcrumb"
-import { useCurrentRoute } from "@/hooks/use-current-route"
+import { useCurrentRoute } from "@/hooks/app-hooks/use-current-route"
 
 export function AppBreadcrumbs() {
   const route = useCurrentRoute()
@@ -19,7 +19,7 @@ export function AppBreadcrumbs() {
     <Breadcrumb>
       <BreadcrumbList>
         <BreadcrumbItem>
-          <BreadcrumbPage className="flex items-center gap-[var(--space-xs)] text-body-md text-ink">
+          <BreadcrumbPage className="text-body-md flex items-center gap-[var(--space-xs)] text-ink">
             <Icon className="size-4" />
             {route.title}
           </BreadcrumbPage>
