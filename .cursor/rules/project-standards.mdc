@@ -31,8 +31,10 @@ Structure and conventions for this Vite + React + TypeScript + shadcn/ui SPA. Co
 
 ```
 src/
-  main.tsx              # App bootstrap, providers
-  App.tsx               # React Router shell
+  app/
+    main.tsx          # App bootstrap, providers
+    Router.tsx        # React Router shell
+    index.css         # Global styles + design tokens
   pages/                # Route-level screens
   components/           # Reusable UI
     ui/                 # shadcn primitives (CLI only)
@@ -197,11 +199,12 @@ export async function fetcher<T>(url: string, init?: RequestInit): Promise<T> {
 
 ## Styling
 
-Source of truth: `docs/design.md` — all color, typography, spacing, radius, shadow, and gradient values must come from tokens defined in `src/index.css`.
+Source of truth: `docs/design.md` — all color, typography, spacing, radius, shadow, and gradient values must come from tokens defined in `src/app/index.css`.
 
 - **Colors**: Use Tailwind token utilities (`text-ink`, `text-body`, `bg-canvas-soft`, `border-hairline`, `text-link`) — never hardcode hex/rgb/oklch in components.
 - **Typography**: Use composite classes from `index.css` (`.text-display-xl`, `.text-body-md`, `.text-caption-mono`) — never ad-hoc `text-[16px]`, `font-bold`, or arbitrary tracking.
-- **Spacing / radius / shadows**: Use `--spacing-*`, `--radius-*`, `shadow-level-*` Tailwind utilities — not magic numbers.
+- **Spacing**: Use `:root` `--space-*` vars via arbitrary values (`p-[var(--space-md)]`, `gap-[var(--space-lg)]`) — do not remap design spacing into Tailwind's default scale (`p-md`, `max-w-md`, etc.).
+- **Radius / shadows**: Use `rounded-md`, `shadow-level-*` Tailwind utilities from `@theme` — not magic numbers.
 - **shadcn/ui**: Prefer semantic shadcn vars (`bg-primary`, `text-muted-foreground`) which are mapped to brand tokens; override with brand utilities only when shadcn semantics don't fit.
 - **Fonts**: Sans via `font-sans` (Inter); mono/code via `font-mono` (JetBrains Mono) or `.text-caption-mono` / `.text-code`.
 
@@ -220,7 +223,7 @@ Source of truth: `docs/design.md` — all color, typography, spacing, radius, sh
 - **No barrel files** (`index.ts` re-exports) anywhere.
 - Import concrete file paths only.
 - Pages → `@/components/...` for UI, `@/hooks/...` for data.
-- `main.tsx` → `@/providers/...` for app providers.
+- `src/app/main.tsx` → `@/providers/...` for app providers.
 - Context hooks → `@/providers/{domain}/...-context` for context.
 - TanStack Query hooks → `@/api/...` for fetch/mutation functions.
 - API → `@/types/api/...` for types, `@/lib/fetcher` for HTTP.
@@ -266,20 +269,22 @@ export default function AnalyticsPage() {
 
 ## Routing
 
-`App.tsx` is the router shell:
+`src/app/Router.tsx` is the router shell:
 
 ```tsx
 import { lazy, Suspense } from "react"
 import { BrowserRouter, Routes, Route } from "react-router-dom"
 
 const AnalyticsPage = lazy(() => import("@/pages/analytics/AnalyticsPage"))
+const CvePage = lazy(() => import("@/pages/cve/CvePage"))
 
-export function App() {
+export function Router() {
   return (
     <BrowserRouter>
       <Suspense fallback={null}>
         <Routes>
           <Route path="/analytics" element={<AnalyticsPage />} />
+          <Route path="/cve" element={<CvePage />} />
         </Routes>
       </Suspense>
     </BrowserRouter>
@@ -287,7 +292,7 @@ export function App() {
 }
 ```
 
-Wire `QueryClientProvider` in `main.tsx`:
+Wire `QueryClientProvider` in `src/app/main.tsx`:
 
 ```tsx
 import { QueryClientProvider } from "@tanstack/react-query"
@@ -298,7 +303,7 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-        <App />
+        <Router />
       </ThemeProvider>
     </QueryClientProvider>
   </StrictMode>

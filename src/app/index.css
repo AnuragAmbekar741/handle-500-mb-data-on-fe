@@ -268,20 +268,6 @@
   --color-foreground: var(--foreground);
   --color-background: var(--background);
 
-  /* Spacing */
-  --spacing-xxs: var(--space-xxs);
-  --spacing-xs: var(--space-xs);
-  --spacing-sm: var(--space-sm);
-  --spacing-md: var(--space-md);
-  --spacing-lg: var(--space-lg);
-  --spacing-xl: var(--space-xl);
-  --spacing-2xl: var(--space-2xl);
-  --spacing-3xl: var(--space-3xl);
-  --spacing-4xl: var(--space-4xl);
-  --spacing-5xl: var(--space-5xl);
-  --spacing-6xl: var(--space-6xl);
-  --spacing-section: var(--space-section);
-
   /* Border radius */
   --radius-none: var(--rounded-none);
   --radius-xs: var(--rounded-xs);
