@@ -19,7 +19,7 @@ export function AppBreadcrumbs() {
     <Breadcrumb>
       <BreadcrumbList>
         <BreadcrumbItem>
-          <BreadcrumbPage className="text-body-md flex items-center gap-[var(--space-xs)] text-ink">
+          <BreadcrumbPage className="text-body flex items-center gap-[var(--space-xs)] text-ink">
             <Icon className="size-4" />
             {route.title}
           </BreadcrumbPage>
