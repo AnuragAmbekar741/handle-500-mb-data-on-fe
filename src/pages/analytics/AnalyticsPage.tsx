@@ -7,11 +7,16 @@ export default function AnalyticsPage() {
 
   return (
     <div className="flex flex-col gap-[var(--space-lg)]">
-      <h1 className="text-display-md text-ink">Analytics</h1>
+      <AnalyticsKpiGrid
+        scope={data?.kpis.allTime}
+        variant={data?.kpis.allTime.variants.all}
+        isLoading={isLoading}
+        isError={isError}
+      />
 
       {isError ? (
         <div className="flex flex-col gap-[var(--space-sm)]">
-          <p className="text-body text-ink-muted">
+          <p className="text-body-md text-body">
             Could not load analytics data. Please try again.
           </p>
           <Button
@@ -23,13 +28,7 @@ export default function AnalyticsPage() {
             Retry
           </Button>
         </div>
-      ) : (
-        <AnalyticsKpiGrid
-          scope={data?.kpis.allTime}
-          variant={data?.kpis.allTime.variants.all}
-          isLoading={isLoading}
-        />
-      )}
+      ) : null}
     </div>
   )
 }

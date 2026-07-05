@@ -1,98 +1,53 @@
-import { InfoIcon } from "lucide-react"
-
-import type { KpiTone } from "@/components/analytics-kpi-grid/helpers/analytics-kpi-definitions"
-import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
 import { cn } from "@/lib/cn"
-import { formatCompactNumber } from "@/lib/format-compact-number"
 
 type KpiCardProps = {
   title: string
   value: number
-  description: string
-  subtitle?: string
-  tone?: KpiTone
   isLoading?: boolean
+  isError?: boolean
   className?: string
 }
 
-const toneValueClasses: Record<KpiTone, string> = {
-  default: "text-ink",
-  critical: "text-ink",
-  warning: "text-ink-muted",
-}
+const cardClasses =
+  "flex min-w-0 flex-col gap-[var(--space-xs)] rounded-lg border border-hairline bg-canvas p-[var(--space-lg)]"
+
+const valueClasses = "text-display-md min-w-0 truncate text-ink tabular-nums"
 
 export function KpiCard({
   title,
   value,
-  description,
-  subtitle,
-  tone = "default",
   isLoading = false,
+  isError = false,
   className,
 }: KpiCardProps) {
-  const fullValue = value.toLocaleString("en-US")
-  const tooltipText = `${fullValue} — ${description}`
-
   if (isLoading) {
     return (
+      <div className={cn(cardClasses, className)}>
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="mt-[var(--space-xs)] h-10 w-36" />
+      </div>
+    )
+  }
+
+  if (isError) {
+    return (
       <div
-        className={cn(
-          "flex flex-col gap-[var(--space-sm)] rounded-lg border border-hairline bg-surface-1 p-[var(--space-lg)]",
-          className
-        )}
+        className={cn(cardClasses, "border-error/40 bg-error-soft", className)}
+        role="status"
+        aria-label={`${title}: unable to load`}
       >
-        <div className="flex items-start justify-between gap-[var(--space-xs)]">
-          <Skeleton className="h-4 w-24" />
-          <Skeleton className="size-8 shrink-0 rounded-full" />
-        </div>
-        <Skeleton className="h-12 w-32" />
-        <Skeleton className="h-4 w-20" />
+        <p className="text-body-sm text-mute">{title}</p>
+        <p className={cn(valueClasses, "text-error")}>—</p>
+        <p className="text-caption text-error">Unable to load</p>
       </div>
     )
   }
 
   return (
-    <div
-      className={cn(
-        "flex flex-col gap-[var(--space-sm)] rounded-lg border border-hairline bg-surface-1 p-[var(--space-lg)]",
-        className
-      )}
-    >
-      <div className="flex items-start justify-between gap-[var(--space-xs)]">
-        <p className="text-caption text-ink-subtle">{title}</p>
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="size-8 shrink-0 text-ink-subtle hover:text-ink-muted"
-                aria-label={`About ${title}`}
-              >
-                <InfoIcon className="size-4" aria-hidden />
-              </Button>
-            }
-          />
-          <TooltipContent className="max-w-xs text-left">
-            {tooltipText}
-          </TooltipContent>
-        </Tooltip>
-      </div>
-      <p
-        className={cn("text-headline tabular-nums", toneValueClasses[tone])}
-      >
-        {formatCompactNumber(value)}
-      </p>
-      {subtitle ? (
-        <p className="text-caption text-ink-subtle">{subtitle}</p>
-      ) : null}
+    <div className={cn(cardClasses, className)}>
+      <p className="text-body-sm text-mute">{title}</p>
+      <p className={valueClasses}>{value.toLocaleString("en-US")}</p>
     </div>
   )
 }
