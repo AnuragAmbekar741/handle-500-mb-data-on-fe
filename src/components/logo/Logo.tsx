@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/cn"
 
 type LogoProps = {
   className?: string
@@ -6,7 +6,7 @@ type LogoProps = {
 
 export function Logo({ className }: LogoProps) {
   return (
-    <span className={cn("text-display-sm text-ink", className)}>
+    <span className={cn("text-card-title text-primary", className)}>
       <span className="group-data-[collapsible=icon]:hidden">KAI</span>
       <span className="hidden group-data-[collapsible=icon]:inline">K</span>
     </span>

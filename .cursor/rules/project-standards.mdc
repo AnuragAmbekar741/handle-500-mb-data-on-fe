@@ -210,19 +210,19 @@ export async function fetcher<T>(url: string, init?: RequestInit): Promise<T> {
 
 ## Styling
 
-Source of truth: `docs/design.md` — all color, typography, spacing, radius, shadow, and gradient values must come from tokens defined in `src/app/index.css`.
+Source of truth: `docs/design.md` — all color, typography, spacing, and radius values must come from tokens defined in `src/app/index.css`.
 
-- **Colors**: Use Tailwind token utilities (`text-ink`, `text-body`, `bg-canvas-soft`, `border-hairline`, `text-link`) — never hardcode hex/rgb/oklch in components.
-- **Typography**: Use composite classes from `index.css` (`.text-display-xl`, `.text-body-md`, `.text-caption-mono`) — never ad-hoc `text-[16px]`, `font-bold`, or arbitrary tracking.
+- **Colors**: Use Tailwind token utilities (`text-ink`, `text-ink-muted`, `text-ink-subtle`, `bg-canvas`, `bg-surface-1`, `border-hairline`, `text-primary`) — never hardcode hex/rgb/oklch in components.
+- **Typography**: Use composite classes from `index.css` (`.text-display-xl`, `.text-display-md`, `.text-headline`, `.text-body`, `.text-caption`, `.text-mono`) — never ad-hoc `text-[16px]`, `font-bold`, or arbitrary tracking.
 - **Spacing**: Use `:root` `--space-*` vars via arbitrary values (`p-[var(--space-md)]`, `gap-[var(--space-lg)]`) — do not remap design spacing into Tailwind's default scale (`p-md`, `max-w-md`, etc.).
-- **Radius / shadows**: Use `rounded-md`, `shadow-level-*` Tailwind utilities from `@theme` — not magic numbers.
+- **Radius**: Use `rounded-md`, `rounded-lg`, etc. from `@theme` — not magic numbers. Linear avoids drop shadows; depth via surface ladder + hairline borders.
 - **shadcn/ui**: Prefer semantic shadcn vars (`bg-primary`, `text-muted-foreground`) which are mapped to brand tokens; override with brand utilities only when shadcn semantics don't fit.
-- **Fonts**: Sans via `font-sans` (Inter); mono/code via `font-mono` (JetBrains Mono) or `.text-caption-mono` / `.text-code`.
+- **Fonts**: Sans via `font-sans` (Geist); mono/code via `font-mono` (Geist Mono) or `.text-mono`.
 
 ```tsx
 // Good
-<h1 className="text-display-xl text-ink">Title</h1>
-<p className="text-body-md text-body">Secondary copy</p>
+<h1 className="text-display-md text-ink">Title</h1>
+<p className="text-body text-ink-muted">Secondary copy</p>
 
 // Bad
 <h1 className="text-[48px] font-semibold text-[#171717]">Title</h1>
@@ -318,7 +318,7 @@ import { ThemeProvider } from "@/providers/theme/ThemeProvider"
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryProvider>
-      <ThemeProvider>
+      <ThemeProvider defaultTheme="dark">
         <Router />
       </ThemeProvider>
     </QueryProvider>

@@ -14,7 +14,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { getRoutesBySection } from "@/lib/app-routes"
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/cn"
 
 const collapsedMenuClass =
   "gap-[var(--space-xs)] group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:gap-[var(--space-xs)]"
@@ -31,7 +31,7 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="flex h-16 shrink-0 flex-row items-center gap-0 border-b-0 p-0 px-[var(--space-lg)] group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
+      <SidebarHeader className="flex h-14 shrink-0 flex-row items-center gap-0 border-b-0 p-0 px-[var(--space-lg)] group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
         <Logo />
       </SidebarHeader>
       <Separator className="bg-hairline" />

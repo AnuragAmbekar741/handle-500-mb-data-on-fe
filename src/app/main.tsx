@@ -9,7 +9,7 @@ import { ThemeProvider } from "@/providers/theme/ThemeProvider"
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryProvider>
-      <ThemeProvider>
+      <ThemeProvider defaultTheme="dark">
         <Router />
       </ThemeProvider>
     </QueryProvider>
