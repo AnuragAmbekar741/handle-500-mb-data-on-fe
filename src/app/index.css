@@ -35,6 +35,29 @@
   --semantic-success: #27a644;
   --semantic-overlay: #000000;
 
+  --severity-critical: #e5484d;
+  --severity-high: #f76b15;
+  --severity-medium: #ffc53d;
+  --severity-low: #3b9eff;
+
+  --chart-triage-manual: var(--primary);
+  --chart-triage-ai: var(--brand-secure);
+  --chart-triage-untriaged: var(--ink-subtle);
+  --chart-trend-line: #3b9eff;
+  --chart-series-1: #5e6ad2;
+  --chart-series-2: #3b9eff;
+  --chart-series-3: #06b6d4;
+  --chart-series-4: #14b8a6;
+  --chart-series-5: #22c55e;
+  --chart-series-6: #84cc16;
+  --chart-series-7: #eab308;
+  --chart-series-8: #f59e0b;
+  --chart-series-9: #f97316;
+  --chart-series-10: #ef4444;
+  --chart-series-11: #ec4899;
+  --chart-series-12: #a855f7;
+  --chart-series-13: #7a7fad;
+
   --selection-bg: var(--surface-2);
   --selection-fg: var(--ink);
 
@@ -111,6 +134,29 @@
   --semantic-success: #27a644;
   --semantic-overlay: #000000;
 
+  --severity-critical: #e5484d;
+  --severity-high: #f76b15;
+  --severity-medium: #ffc53d;
+  --severity-low: #3b9eff;
+
+  --chart-triage-manual: var(--primary);
+  --chart-triage-ai: var(--brand-secure);
+  --chart-triage-untriaged: var(--ink-subtle);
+  --chart-trend-line: #3b9eff;
+  --chart-series-1: #5e6ad2;
+  --chart-series-2: #3b9eff;
+  --chart-series-3: #06b6d4;
+  --chart-series-4: #14b8a6;
+  --chart-series-5: #22c55e;
+  --chart-series-6: #84cc16;
+  --chart-series-7: #eab308;
+  --chart-series-8: #f59e0b;
+  --chart-series-9: #f97316;
+  --chart-series-10: #ef4444;
+  --chart-series-11: #ec4899;
+  --chart-series-12: #a855f7;
+  --chart-series-13: #7a7fad;
+
   --selection-bg: var(--surface-2);
   --selection-fg: var(--ink);
 
@@ -166,6 +212,27 @@
   --color-brand-secure: var(--brand-secure);
   --color-semantic-success: var(--semantic-success);
   --color-semantic-overlay: var(--semantic-overlay);
+  --color-severity-critical: var(--severity-critical);
+  --color-severity-high: var(--severity-high);
+  --color-severity-medium: var(--severity-medium);
+  --color-severity-low: var(--severity-low);
+  --color-chart-triage-manual: var(--chart-triage-manual);
+  --color-chart-triage-ai: var(--chart-triage-ai);
+  --color-chart-triage-untriaged: var(--chart-triage-untriaged);
+  --color-chart-trend-line: var(--chart-trend-line);
+  --color-chart-series-1: var(--chart-series-1);
+  --color-chart-series-2: var(--chart-series-2);
+  --color-chart-series-3: var(--chart-series-3);
+  --color-chart-series-4: var(--chart-series-4);
+  --color-chart-series-5: var(--chart-series-5);
+  --color-chart-series-6: var(--chart-series-6);
+  --color-chart-series-7: var(--chart-series-7);
+  --color-chart-series-8: var(--chart-series-8);
+  --color-chart-series-9: var(--chart-series-9);
+  --color-chart-series-10: var(--chart-series-10);
+  --color-chart-series-11: var(--chart-series-11);
+  --color-chart-series-12: var(--chart-series-12);
+  --color-chart-series-13: var(--chart-series-13);
 
   /* shadcn semantic colors */
   --color-sidebar-ring: var(--sidebar-ring);

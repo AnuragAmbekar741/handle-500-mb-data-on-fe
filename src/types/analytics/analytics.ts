@@ -29,6 +29,36 @@ export type AnalyticsInventory = {
   cleanImages: number
 }
 
+export type SeverityCounts = {
+  critical: number
+  high: number
+  medium: number
+  low: number
+}
+
+export type RiskFactorCount = {
+  factor: string
+  count: number
+}
+
+export type TrendMonth = {
+  month: string
+  total: number
+}
+
+export type TriageBreakdown = {
+  manualNorisk: number
+  aiNorisk: number
+  untriaged: number
+}
+
+export type AnalyticsCharts = {
+  severity: SeverityCounts
+  riskFactors: RiskFactorCount[]
+  trendByMonth: TrendMonth[]
+  triage: TriageBreakdown
+}
+
 export type AnalyticsResponse = {
   generatedAt: string
   inventory: AnalyticsInventory
@@ -36,6 +66,7 @@ export type AnalyticsResponse = {
     allTime: KpiScope
     byYear: Record<string, KpiScope>
   }
+  charts: AnalyticsCharts
 }
 
 export type AnalyticsDateFilter = "all" | string

@@ -5,18 +5,19 @@ import { AppTopBar } from "@/components/app-top-bar/AppTopBar"
 import { Separator } from "@/components/ui/separator"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { PageLayout } from "@/layout/PageLayout"
 
 export function AppLayout() {
   return (
     <TooltipProvider>
       <SidebarProvider>
         <AppSidebar />
-        <SidebarInset>
+        <SidebarInset className="h-svh min-h-0 overflow-hidden">
           <AppTopBar />
-          <Separator className="bg-hairline" />
-          <div className="flex flex-1 flex-col p-[var(--space-lg)]">
+          <Separator className="shrink-0 bg-hairline" />
+          <PageLayout>
             <Outlet />
-          </div>
+          </PageLayout>
         </SidebarInset>
       </SidebarProvider>
     </TooltipProvider>
