@@ -25,3 +25,8 @@ dist-ssr
 
 docs
 data
+
+# Track B preprocess output (run npm run generate:all with local kai-data.json)
+public/data/vulnerabilities/
+public/data/cve-summary.json
+public/data/descriptions.json

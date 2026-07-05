@@ -11,4 +11,7 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  test: {
+    include: ["scripts/__tests__/**/*.test.ts"],
+  },
 })

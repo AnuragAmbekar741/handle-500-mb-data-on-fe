@@ -1,4 +1,4 @@
-import { AnalyticsKpiGrid } from "@/components/analytics-kpi-grid/AnalyticsKpiGrid"
+import { AnalyticsKpiGrid } from "@/components/analytics-kpi/AnalyticsKpiGrid"
 import { RiskFactorBar } from "@/components/analytics-charts/RiskFactorBar"
 import { SeverityDonut } from "@/components/analytics-charts/SeverityDonut"
 import { TrendLineChart } from "@/components/analytics-charts/TrendLineChart"
