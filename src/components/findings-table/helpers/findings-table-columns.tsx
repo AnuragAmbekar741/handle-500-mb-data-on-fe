@@ -1,4 +1,5 @@
 import { createColumnHelper } from "@tanstack/react-table"
+import { Link } from "react-router-dom"
 
 import { FindingHoverCard } from "@/components/findings-table/hover-card/FindingHoverCard"
 import { CveDetailCard } from "@/components/findings-table/hover-card/helpers/cve-detail-card"
@@ -23,7 +24,14 @@ export const findingsTableColumns = [
       const cve = getValue()
       return (
         <FindingHoverCard
-          trigger={cve}
+          trigger={
+            <Link
+              to={`/cve/${cve}`}
+              className="text-mono text-ink no-underline hover:underline"
+            >
+              {cve}
+            </Link>
+          }
           triggerClassName="text-mono text-ink"
           contentClassName="w-[352px] max-w-[352px] p-0 overflow-hidden"
         >

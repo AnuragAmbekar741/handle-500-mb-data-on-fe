@@ -22,3 +22,10 @@ export function getRouteByPathname(pathname: string): AppRoute | undefined {
 export function getRoutesBySection(section: AppRouteSection): AppRoute[] {
   return appRoutes.filter((route) => route.section === section)
 }
+
+const CVE_DETAIL_PATH_PATTERN = /^\/cve\/([^/]+)$/
+
+export function parseCveDetailPath(pathname: string): string | undefined {
+  const match = pathname.match(CVE_DETAIL_PATH_PATTERN)
+  return match?.[1]
+}
