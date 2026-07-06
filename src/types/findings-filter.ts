@@ -7,10 +7,14 @@ export type FilterCategoryId =
   | "fixStatus"
   | "owner"
   | "packageType"
+  | "packageName"
+  | "published"
 
 export type KaiStatusFilter = "manual-norisk" | "ai-norisk" | "untriaged"
 
 export type FixStatusFilter = "open" | "fixed"
+
+export type ArrayFilterCategoryId = FilterCategoryId
 
 export type FindingsFiltersValue = {
   severity: Severity[]
@@ -19,6 +23,8 @@ export type FindingsFiltersValue = {
   fixStatus: FixStatusFilter[]
   owner: Owner[]
   packageType: string[]
+  packageName: string[]
+  published: number[]
 }
 
 export const EMPTY_FINDINGS_FILTERS: FindingsFiltersValue = {
@@ -28,4 +34,6 @@ export const EMPTY_FINDINGS_FILTERS: FindingsFiltersValue = {
   fixStatus: [],
   owner: [],
   packageType: [],
+  packageName: [],
+  published: [],
 }

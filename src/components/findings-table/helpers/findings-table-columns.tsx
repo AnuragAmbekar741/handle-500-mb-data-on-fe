@@ -25,6 +25,7 @@ export const findingsTableColumns = [
         <FindingHoverCard
           trigger={cve}
           triggerClassName="text-mono text-ink"
+          contentClassName="w-[352px] max-w-[352px] p-0 overflow-hidden"
         >
           <CveDetailCard record={row.original} />
         </FindingHoverCard>

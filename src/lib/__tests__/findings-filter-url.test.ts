@@ -1,0 +1,109 @@
+import { describe, expect, it } from "vitest"
+
+import {
+  parseFindingsFiltersFromSearchParams,
+  serializeFindingsFiltersToSearchParams,
+} from "@/lib/findings-filter-url"
+import { EMPTY_FINDINGS_FILTERS, type FindingsFiltersValue } from "@/types/findings-filter"
+
+describe("findings-filter-url", () => {
+  it("parses comma-separated filter params", () => {
+    const params = new URLSearchParams(
+      "severity=medium,high&owner=system&kaiStatus=untriaged"
+    )
+
+    expect(parseFindingsFiltersFromSearchParams(params)).toEqual({
+      severity: ["medium", "high"],
+      kaiStatus: ["untriaged"],
+      riskFactors: [],
+      fixStatus: [],
+      owner: ["system"],
+      packageType: [],
+      packageName: [],
+      published: [],
+    })
+  })
+
+  it("drops unknown tokens silently", () => {
+    const params = new URLSearchParams(
+      "severity=extreme,medium&owner=admin&fixStatus=maybe"
+    )
+
+    expect(parseFindingsFiltersFromSearchParams(params)).toEqual({
+      severity: ["medium"],
+      kaiStatus: [],
+      riskFactors: [],
+      fixStatus: [],
+      owner: [],
+      packageType: [],
+      packageName: [],
+      published: [],
+    })
+  })
+
+  it("parses packageName and published params", () => {
+    const params = new URLSearchParams(
+      "packageName=spring-web,webpack&published=2024,2023"
+    )
+
+    expect(parseFindingsFiltersFromSearchParams(params)).toEqual({
+      severity: [],
+      kaiStatus: [],
+      riskFactors: [],
+      fixStatus: [],
+      owner: [],
+      packageType: [],
+      packageName: ["spring-web", "webpack"],
+      published: [2024, 2023],
+    })
+  })
+
+  it("serializes packageName and published", () => {
+    const params = serializeFindingsFiltersToSearchParams({
+      ...EMPTY_FINDINGS_FILTERS,
+      packageName: ["spring-web"],
+      published: [2024, 2023],
+    })
+
+    expect(params.toString()).toBe(
+      "packageName=spring-web&published=2024%2C2023"
+    )
+  })
+
+  it("drops invalid published values", () => {
+    const params = new URLSearchParams("published=last-year,not-a-year,2024")
+
+    expect(parseFindingsFiltersFromSearchParams(params).published).toEqual([
+      2024,
+    ])
+  })
+
+  it("serializes non-empty categories only", () => {
+    const params = serializeFindingsFiltersToSearchParams({
+      ...EMPTY_FINDINGS_FILTERS,
+      severity: ["low"],
+      riskFactors: ["Has fix", "High severity"],
+    })
+
+    expect(params.toString()).toBe("severity=low&riskFactors=Has+fix%2CHigh+severity")
+  })
+
+  it("round-trips filters through parse and serialize", () => {
+    const filters = {
+      ...EMPTY_FINDINGS_FILTERS,
+      severity: ["critical", "high"],
+      fixStatus: ["open"],
+      packageType: ["jar", "npm"],
+      published: [2024, 2022],
+    } satisfies FindingsFiltersValue
+
+    const serialized = serializeFindingsFiltersToSearchParams(filters)
+    expect(parseFindingsFiltersFromSearchParams(serialized)).toEqual(filters)
+  })
+
+  it("returns empty filters when params are absent", () => {
+    expect(parseFindingsFiltersFromSearchParams(new URLSearchParams())).toEqual(
+      EMPTY_FINDINGS_FILTERS
+    )
+  })
+})

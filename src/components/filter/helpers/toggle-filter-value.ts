@@ -1,17 +1,15 @@
 import type {
-  FilterCategoryId,
+  ArrayFilterCategoryId,
   FindingsFiltersValue,
 } from "@/types/findings-filter"
 
-export function toggleFilterValue(
+export function toggleFilterValue<C extends ArrayFilterCategoryId>(
   value: FindingsFiltersValue,
-  categoryId: FilterCategoryId,
-  optionValue: FindingsFiltersValue[FilterCategoryId][number]
+  categoryId: C,
+  optionValue: FindingsFiltersValue[C][number]
 ): FindingsFiltersValue {
-  const current = value[categoryId] as Array<
-    FindingsFiltersValue[FilterCategoryId][number]
-  >
-  const isSelected = current.includes(optionValue)
+  const current = value[categoryId]
+  const isSelected = current.includes(optionValue as never)
 
   const next = isSelected
     ? current.filter((item) => item !== optionValue)
@@ -23,12 +21,10 @@ export function toggleFilterValue(
   }
 }
 
-export function isFilterOptionSelected(
+export function isFilterOptionSelected<C extends ArrayFilterCategoryId>(
   value: FindingsFiltersValue,
-  categoryId: FilterCategoryId,
-  optionValue: FindingsFiltersValue[FilterCategoryId][number]
+  categoryId: C,
+  optionValue: FindingsFiltersValue[C][number]
 ): boolean {
-  return (value[categoryId] as Array<FindingsFiltersValue[FilterCategoryId][number]>).includes(
-    optionValue
-  )
+  return value[categoryId].includes(optionValue as never)
 }

@@ -1,22 +1,21 @@
 import { ListFilter } from "lucide-react"
 import { useState } from "react"
 
+import { FilterAppliedChips } from "@/components/filter/FilterAppliedChips"
+import { FilterCategoryRail } from "@/components/filter/FilterCategoryRail"
+import { FilterCheckboxPanel } from "@/components/filter/FilterCheckboxPanel"
+import { FilterFooter } from "@/components/filter/FilterFooter"
+import { FilterPackagePanel } from "@/components/filter/FilterPackagePanel"
 import {
   FILTER_CATEGORIES,
-  type FilterCategoryConfig,
-} from "@/components/filter/helpers/filter-tier-one-config"
+  getCategoryById,
+} from "@/components/filter/helpers/filter-config"
 import {
   getActiveFilterCount,
-  getCategorySelectionCount,
   isFiltersEmpty,
 } from "@/components/filter/helpers/filter-count"
-import {
-  isFilterOptionSelected,
-  toggleFilterValue,
-} from "@/components/filter/helpers/toggle-filter-value"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
 import {
   Popover,
   PopoverContent,
@@ -35,15 +34,6 @@ type FilterProps = {
   className?: string
 }
 
-function getCategoryById(categoryId: FilterCategoryId): FilterCategoryConfig {
-  const category = FILTER_CATEGORIES.find((item) => item.id === categoryId)
-  if (!category) {
-    throw new Error(`Unknown filter category: ${categoryId}`)
-  }
-
-  return category
-}
-
 export function Filter({ value, onChange, className }: FilterProps) {
   const [activeCategoryId, setActiveCategoryId] = useState<FilterCategoryId>(
     FILTER_CATEGORIES[0]!.id
@@ -60,7 +50,10 @@ export function Filter({ value, onChange, className }: FilterProps) {
             type="button"
             variant="outline"
             size="sm"
-            className={cn("gap-[var(--space-xs)]", className)}
+            className={cn(
+              "h-[34px] gap-[var(--space-xs)] border-hairline bg-surface-2 px-[13px] text-[13px] font-medium",
+              className
+            )}
             aria-label={
               activeCount > 0
                 ? `Filter, ${activeCount} active`
@@ -69,122 +62,67 @@ export function Filter({ value, onChange, className }: FilterProps) {
           />
         }
       >
-        <ListFilter />
+        <ListFilter className="size-3.5 text-ink-subtle" />
         Filter
         {activeCount > 0 ? (
-          <Badge
-            variant="secondary"
-            className="text-caption h-5 min-w-5 border-hairline bg-surface-2 px-1.5 text-ink-muted"
-          >
+          <span className="text-caption ml-0.5 inline-flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-primary px-1.5 font-semibold text-primary-foreground">
             {activeCount}
-          </Badge>
+          </span>
         ) : null}
       </PopoverTrigger>
 
       <PopoverContent
         align="start"
         sideOffset={8}
-        className="w-max max-w-[min(100vw-2rem,26rem)] gap-0 rounded-md border border-hairline bg-canvas p-0 text-ink shadow-none ring-0 dark:bg-surface-1"
+        className="w-[500px] max-w-[min(100vw-2rem,600px)] gap-0 overflow-hidden rounded-md border border-hairline bg-surface-1 p-0 text-ink shadow-none ring-0"
       >
-        <div className="flex items-center justify-between border-b border-hairline px-3 py-1.5">
-          <h2 className="text-display-sm text-ink">Filters</h2>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="text-caption h-8 text-ink-muted hover:text-ink"
-            disabled={isFiltersEmpty(value)}
-            aria-label="Clear all filters"
-            onClick={() => onChange(EMPTY_FINDINGS_FILTERS)}
-          >
-            Clear
-          </Button>
+        <div className="flex items-center justify-between border-b border-hairline px-[var(--space-md)] py-[13px]">
+          <div className="flex items-center gap-[var(--space-sm)]">
+            <h2 className="text-[14px] font-semibold text-ink">Filters</h2>
+            {activeCount > 0 ? (
+              <Badge
+                variant="outline"
+                className="text-caption h-auto rounded-full border-hairline bg-surface-2 px-[7px] py-px font-normal text-ink-subtle"
+              >
+                {activeCount} applied
+              </Badge>
+            ) : null}
+          </div>
         </div>
 
-        <div className="flex min-h-[220px]">
-          <div
-            className="w-40 shrink-0 border-r border-hairline py-[var(--space-xs)]"
-            role="tablist"
-            aria-label="Filter categories"
-          >
-            {FILTER_CATEGORIES.map((category) => {
-              const selectionCount = getCategorySelectionCount(
-                value,
-                category.id
-              )
-              const isActive = category.id === activeCategoryId
+        <FilterAppliedChips value={value} onChange={onChange} />
 
-              return (
-                <button
-                  key={category.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  className={cn(
-                    "text-body-sm flex w-full items-center justify-between gap-[var(--space-xs)] border-l-2 border-transparent px-[var(--space-md)] py-2.5 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas dark:focus-visible:ring-offset-surface-1",
-                    isActive
-                      ? "border-l-primary bg-surface-2 text-ink"
-                      : "text-ink-muted hover:bg-surface-2 hover:text-ink dark:hover:bg-surface-2/60"
-                  )}
-                  onClick={() => setActiveCategoryId(category.id)}
-                >
-                  <span>{category.label}</span>
-                  {selectionCount > 0 ? (
-                    <Badge
-                      variant="outline"
-                      className="text-caption h-5 min-w-5 border-hairline px-1.5 text-ink-subtle"
-                    >
-                      {selectionCount}
-                    </Badge>
-                  ) : null}
-                </button>
-              )
-            })}
-          </div>
+        <div className="flex h-[340px]">
+          <FilterCategoryRail
+            value={value}
+            activeCategoryId={activeCategoryId}
+            onCategoryChange={setActiveCategoryId}
+          />
 
           <div
-            className="w-48 shrink-0 px-[var(--space-md)] py-[var(--space-sm)]"
+            className="min-w-0 flex-1 px-[14px] py-3"
             role="tabpanel"
             aria-label={`${activeCategory.label} options`}
           >
-            <div className="max-h-[240px] overflow-y-auto">
-              <ul className="flex flex-col">
-                {activeCategory.options.map((option) => {
-                  const checked = isFilterOptionSelected(
-                    value,
-                    activeCategory.id,
-                    option.value
-                  )
-                  const checkboxId = `filter-${activeCategory.id}-${option.value}`
+            {activeCategory.panel === "checkbox" ? (
+              <FilterCheckboxPanel
+                category={activeCategory}
+                value={value}
+                onChange={onChange}
+              />
+            ) : null}
 
-                  return (
-                    <li key={option.value}>
-                      <label
-                        htmlFor={checkboxId}
-                        className="text-body-sm flex cursor-pointer items-center gap-[var(--space-sm)] rounded-md py-2.5 pr-[var(--space-xs)] text-ink hover:bg-surface-2 dark:hover:bg-surface-2/60"
-                      >
-                        <Checkbox
-                          id={checkboxId}
-                          checked={checked}
-                          onCheckedChange={() =>
-                            onChange(
-                              toggleFilterValue(
-                                value,
-                                activeCategory.id,
-                                option.value
-                              )
-                            )
-                          }
-                        />
-                        <span>{option.label}</span>
-                      </label>
-                    </li>
-                  )
-                })}
-              </ul>
-            </div>
+            {activeCategory.panel === "searchable-checkbox" ? (
+              <FilterPackagePanel value={value} onChange={onChange} />
+            ) : null}
           </div>
         </div>
+
+        <FilterFooter
+          value={value}
+          disabled={isFiltersEmpty(value)}
+          onReset={() => onChange(EMPTY_FINDINGS_FILTERS)}
+        />
       </PopoverContent>
     </Popover>
   )

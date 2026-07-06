@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import {
   flexRender,
   getCoreRowModel,
@@ -35,6 +36,9 @@ type FindingsTableProps = {
   records: VulnerabilityRecord[]
   isLoading: boolean
   isEmpty?: boolean
+  emptyMessage?: string
+  emptyDescription?: string
+  emptyAction?: ReactNode
   className?: string
 }
 
@@ -42,6 +46,9 @@ export function FindingsTable({
   records,
   isLoading,
   isEmpty = false,
+  emptyMessage = "No findings yet",
+  emptyDescription = "Findings will appear here once data is loaded.",
+  emptyAction,
   className,
 }: FindingsTableProps) {
   const table = useReactTable({
@@ -95,10 +102,15 @@ export function FindingsTable({
                 colSpan={COLUMN_COUNT}
                 className="h-48 text-center align-middle"
               >
-                <p className="text-body text-ink-muted">No findings yet</p>
-                <p className="text-caption text-ink-subtle">
-                  Findings will appear here once data is loaded.
-                </p>
+                <div className="flex flex-col items-center gap-[var(--space-sm)]">
+                  <p className="text-body text-ink-muted">{emptyMessage}</p>
+                  {emptyDescription ? (
+                    <p className="text-caption text-ink-subtle">
+                      {emptyDescription}
+                    </p>
+                  ) : null}
+                  {emptyAction}
+                </div>
               </TableCell>
             </TableRow>
           ) : (

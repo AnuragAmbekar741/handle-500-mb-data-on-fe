@@ -5,11 +5,15 @@ import {
   getCategorySelectionCount,
   isFiltersEmpty,
 } from "@/components/filter/helpers/filter-count"
+import { getPublishedYearOptions } from "@/components/filter/helpers/published-year-options"
 import {
   isFilterOptionSelected,
   toggleFilterValue,
 } from "@/components/filter/helpers/toggle-filter-value"
-import { EMPTY_FINDINGS_FILTERS } from "@/types/findings-filter"
+import {
+  EMPTY_FINDINGS_FILTERS,
+  type FindingsFiltersValue,
+} from "@/types/findings-filter"
 
 describe("filter helpers", () => {
   it("counts active selections across categories", () => {
@@ -18,7 +22,7 @@ describe("filter helpers", () => {
       severity: ["high", "medium"],
       kaiStatus: ["untriaged"],
       riskFactors: ["Has fix"],
-    }
+    } satisfies FindingsFiltersValue
 
     expect(getActiveFilterCount(value)).toBe(4)
     expect(getCategorySelectionCount(value, "severity")).toBe(2)
@@ -38,5 +42,11 @@ describe("filter helpers", () => {
 
     expect(withoutHigh).toEqual(EMPTY_FINDINGS_FILTERS)
     expect(isFiltersEmpty(withoutHigh)).toBe(true)
+  })
+
+  it("returns published years from 2025 down to 2015", () => {
+    expect(getPublishedYearOptions()).toEqual([
+      2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015,
+    ])
   })
 })

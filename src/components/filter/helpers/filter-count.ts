@@ -17,7 +17,9 @@ export function getActiveFilterCount(value: FindingsFiltersValue): number {
     value.riskFactors.length +
     value.fixStatus.length +
     value.owner.length +
-    value.packageType.length
+    value.packageType.length +
+    value.packageName.length +
+    value.published.length
   )
 }
 
