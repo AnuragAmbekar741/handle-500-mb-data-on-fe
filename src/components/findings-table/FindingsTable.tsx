@@ -24,10 +24,11 @@ const COLUMN_WIDTH_CLASS: Record<string, string> = {
   cve: "w-[120px] max-w-[120px]",
   severity: "w-[72px] max-w-[72px]",
   cvss: "w-[64px] max-w-[64px]",
-  package: "w-[220px] max-w-[220px]",
-  imageName: "w-[220px] max-w-[220px]",
+  package: "w-[160px] max-w-[160px]",
+  imageName: "w-[200px] max-w-[200px]",
+  fixDate: "w-[96px] max-w-[96px]",
   published: "w-[96px] max-w-[96px]",
-  kaiStatus: "w-[108px] max-w-[108px]",
+  kaiStatus: "w-[112px] max-w-[112px]",
 }
 
 type FindingsTableProps = {
@@ -51,7 +52,7 @@ export function FindingsTable({
     <div className={cn("h-full min-h-0", className)}>
       <Table
         containerClassName="h-full min-h-0 overflow-auto"
-        className="min-w-[900px] table-fixed"
+        className="min-w-[920px] table-fixed"
       >
         <TableHeader className="sticky top-0 z-10 h-[3.5rem] bg-canvas shadow-md [&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:bg-canvas [&_th]:shadow-[0_1px_0_0_var(--hairline)] [&_tr]:border-hairline">
           {table.getHeaderGroups().map((headerGroup) => (

@@ -1,17 +1,17 @@
 import { createColumnHelper } from "@tanstack/react-table"
 
+import { FindingHoverCard } from "@/components/findings-table/hover-card/FindingHoverCard"
+import { CveDetailCard } from "@/components/findings-table/hover-card/helpers/cve-detail-card"
+import { ImageDetailCard } from "@/components/findings-table/hover-card/helpers/image-detail-card"
+import { PackageDetailCard } from "@/components/findings-table/hover-card/helpers/package-detail-card"
 import { formatPublished } from "@/components/findings-table/helpers/format-published"
 import {
   KAI_STATUS_LABELS,
-  NO_KAI_STATUS_LABEL,
+  UNTRIAGED_KAI_STATUS_BADGE_CLASS,
+  UNTRIAGED_KAI_STATUS_LABEL,
   SEVERITY_CONFIG,
 } from "@/components/findings-table/helpers/severity-styles"
 import { Badge } from "@/components/ui/badge"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
 import type { VulnerabilityRecord } from "@/types/vulnerability/vulnerability"
 
 const columnHelper = createColumnHelper<VulnerabilityRecord>()
@@ -19,9 +19,17 @@ const columnHelper = createColumnHelper<VulnerabilityRecord>()
 export const findingsTableColumns = [
   columnHelper.accessor("cve", {
     header: "CVE",
-    cell: ({ getValue }) => (
-      <span className="text-mono text-ink">{getValue()}</span>
-    ),
+    cell: ({ getValue, row }) => {
+      const cve = getValue()
+      return (
+        <FindingHoverCard
+          trigger={cve}
+          triggerClassName="text-mono text-ink"
+        >
+          <CveDetailCard record={row.original} />
+        </FindingHoverCard>
+      )
+    },
   }),
   columnHelper.accessor("severity", {
     header: "Severity",
@@ -45,34 +53,47 @@ export const findingsTableColumns = [
     id: "package",
     header: "Package",
     cell: ({ row }) => {
-      const packageLabel = `${row.original.packageName}@${row.original.packageVersion}`
+      const packageName = row.original.packageName
       return (
-        <Tooltip>
-          <TooltipTrigger
-            render={<span className="text-body-sm block truncate text-ink" />}
-          >
-            {packageLabel}
-          </TooltipTrigger>
-          <TooltipContent>{packageLabel}</TooltipContent>
-        </Tooltip>
+        <FindingHoverCard
+          trigger={packageName}
+          triggerClassName="text-body-sm text-ink"
+        >
+          <PackageDetailCard record={row.original} />
+        </FindingHoverCard>
       )
     },
   }),
   columnHelper.accessor("imageName", {
     header: "Image",
-    cell: ({ getValue }) => {
+    cell: ({ getValue, row }) => {
       const imageName = getValue()
       return (
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <span className="text-body-sm block truncate text-ink-muted" />
-            }
-          >
-            {imageName}
-          </TooltipTrigger>
-          <TooltipContent>{imageName}</TooltipContent>
-        </Tooltip>
+        <FindingHoverCard
+          trigger={imageName}
+          triggerClassName="text-body-sm text-ink-muted"
+        >
+          <ImageDetailCard record={row.original} />
+        </FindingHoverCard>
+      )
+    },
+  }),
+  columnHelper.accessor("fixDate", {
+    header: "Fix",
+    cell: ({ getValue }) => {
+      const fixDate = getValue()
+      if (!fixDate) {
+        return (
+          <Badge variant="outline" className="text-ink-subtle">
+            Open
+          </Badge>
+        )
+      }
+
+      return (
+        <span className="text-caption tabular-nums text-semantic-success">
+          {formatPublished(fixDate)}
+        </span>
       )
     },
   }),
@@ -90,8 +111,11 @@ export const findingsTableColumns = [
       const kaiStatus = getValue()
       if (!kaiStatus) {
         return (
-          <Badge variant="outline" className="text-ink-subtle">
-            {NO_KAI_STATUS_LABEL}
+          <Badge
+            variant="outline"
+            className={UNTRIAGED_KAI_STATUS_BADGE_CLASS}
+          >
+            {UNTRIAGED_KAI_STATUS_LABEL}
           </Badge>
         )
       }

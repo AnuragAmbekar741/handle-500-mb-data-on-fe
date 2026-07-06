@@ -33,4 +33,7 @@ export const KAI_STATUS_LABELS = {
   "ai-invalid-norisk": "AI no-risk",
 } as const
 
-export const NO_KAI_STATUS_LABEL = "No status"
+export const UNTRIAGED_KAI_STATUS_LABEL = "Untriaged"
+
+export const UNTRIAGED_KAI_STATUS_BADGE_CLASS =
+  "border-chart-triage-untriaged/30 text-chart-triage-untriaged"
