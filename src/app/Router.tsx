@@ -16,7 +16,6 @@ export function Router() {
             <Route path="/" element={<Navigate to="/analytics" replace />} />
             <Route path="/analytics" element={<AnalyticsPage />} />
             <Route path="/findings" element={<FindingsPage />} />
-            <Route path="/cve" element={<Navigate to="/findings" replace />} />
             <Route path="/settings" element={<SettingsPage />} />
           </Route>
         </Routes>
