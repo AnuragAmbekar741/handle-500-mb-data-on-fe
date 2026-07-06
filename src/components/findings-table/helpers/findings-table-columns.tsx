@@ -1,11 +1,11 @@
 import { createColumnHelper } from "@tanstack/react-table"
 
-import { formatPublished } from "@/components/cve-table/helpers/format-published"
+import { formatPublished } from "@/components/findings-table/helpers/format-published"
 import {
   KAI_STATUS_LABELS,
   NO_KAI_STATUS_LABEL,
   SEVERITY_CONFIG,
-} from "@/components/cve-table/helpers/severity-styles"
+} from "@/components/findings-table/helpers/severity-styles"
 import { Badge } from "@/components/ui/badge"
 import {
   Tooltip,
@@ -16,7 +16,7 @@ import type { VulnerabilityRecord } from "@/types/vulnerability/vulnerability"
 
 const columnHelper = createColumnHelper<VulnerabilityRecord>()
 
-export const cveTableColumns = [
+export const findingsTableColumns = [
   columnHelper.accessor("cve", {
     header: "CVE",
     cell: ({ getValue }) => (
@@ -85,7 +85,7 @@ export const cveTableColumns = [
     ),
   }),
   columnHelper.accessor("kaiStatus", {
-    header: "kaiStatus",
+    header: "KAI Status",
     cell: ({ getValue }) => {
       const kaiStatus = getValue()
       if (!kaiStatus) {

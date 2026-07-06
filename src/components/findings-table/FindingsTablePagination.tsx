@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/cn"
 
-type CveTablePaginationProps = {
+type FindingsTablePaginationProps = {
   page: number
   pageSize: number
   totalRecords: number
@@ -11,13 +11,13 @@ type CveTablePaginationProps = {
   className?: string
 }
 
-export function CveTablePagination({
+export function FindingsTablePagination({
   page,
   pageSize,
   totalRecords,
   onPageChange,
   className,
-}: CveTablePaginationProps) {
+}: FindingsTablePaginationProps) {
   const totalPages = Math.max(1, Math.ceil(totalRecords / pageSize))
   const start = totalRecords === 0 ? 0 : (page - 1) * pageSize + 1
   const end = Math.min(page * pageSize, totalRecords)
@@ -32,7 +32,7 @@ export function CveTablePagination({
       <p className="text-caption text-ink-muted">
         {totalRecords === 0
           ? "No findings"
-          : `Showing ${start.toLocaleString()}–${end.toLocaleString()} of ${totalRecords.toLocaleString()}`}
+          : `Showing ${start.toLocaleString()}–${end.toLocaleString()} of ${totalRecords.toLocaleString()} findings`}
       </p>
       <div className="flex items-center gap-[var(--space-xs)]">
         <Button

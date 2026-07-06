@@ -1,0 +1,108 @@
+import {
+  flexRender,
+  getCoreRowModel,
+  useReactTable,
+} from "@tanstack/react-table"
+
+import { findingsTableColumns } from "@/components/findings-table/helpers/findings-table-columns"
+import { Skeleton } from "@/components/ui/skeleton"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import { cn } from "@/lib/cn"
+import type { VulnerabilityRecord } from "@/types/vulnerability/vulnerability"
+
+const SKELETON_ROW_COUNT = 10
+const COLUMN_COUNT = findingsTableColumns.length
+
+const COLUMN_WIDTH_CLASS: Record<string, string> = {
+  cve: "w-[120px] max-w-[120px]",
+  severity: "w-[72px] max-w-[72px]",
+  cvss: "w-[64px] max-w-[64px]",
+  package: "w-[220px] max-w-[220px]",
+  imageName: "w-[220px] max-w-[220px]",
+  published: "w-[96px] max-w-[96px]",
+  kaiStatus: "w-[108px] max-w-[108px]",
+}
+
+type FindingsTableProps = {
+  records: VulnerabilityRecord[]
+  isLoading: boolean
+  className?: string
+}
+
+export function FindingsTable({
+  records,
+  isLoading,
+  className,
+}: FindingsTableProps) {
+  const table = useReactTable({
+    data: records,
+    columns: findingsTableColumns,
+    getCoreRowModel: getCoreRowModel(),
+  })
+
+  return (
+    <div className={cn("h-full min-h-0", className)}>
+      <Table
+        containerClassName="h-full min-h-0 overflow-auto"
+        className="min-w-[900px] table-fixed"
+      >
+        <TableHeader className="sticky top-0 z-10 h-[3.5rem] bg-canvas shadow-md [&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:bg-canvas [&_th]:shadow-[0_1px_0_0_var(--hairline)] [&_tr]:border-hairline">
+          {table.getHeaderGroups().map((headerGroup) => (
+            <TableRow key={headerGroup.id} className="hover:bg-transparent">
+              {headerGroup.headers.map((header) => (
+                <TableHead
+                  key={header.id}
+                  className={cn(
+                    "text-caption text-ink-muted",
+                    COLUMN_WIDTH_CLASS[header.column.id]
+                  )}
+                >
+                  {header.isPlaceholder
+                    ? null
+                    : flexRender(
+                        header.column.columnDef.header,
+                        header.getContext()
+                      )}
+                </TableHead>
+              ))}
+            </TableRow>
+          ))}
+        </TableHeader>
+        <TableBody>
+          {isLoading
+            ? Array.from({ length: SKELETON_ROW_COUNT }, (_, rowIndex) => (
+                <TableRow key={`skeleton-${rowIndex}`}>
+                  {Array.from({ length: COLUMN_COUNT }, (_, cellIndex) => (
+                    <TableCell key={`skeleton-${rowIndex}-${cellIndex}`}>
+                      <Skeleton className="h-4 w-full max-w-[120px]" />
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            : table.getRowModel().rows.map((row) => (
+                <TableRow key={row.id} className="border-hairline">
+                  {row.getVisibleCells().map((cell) => (
+                    <TableCell
+                      key={cell.id}
+                      className={COLUMN_WIDTH_CLASS[cell.column.id]}
+                    >
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext()
+                      )}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))}
+        </TableBody>
+      </Table>
+    </div>
+  )
+}

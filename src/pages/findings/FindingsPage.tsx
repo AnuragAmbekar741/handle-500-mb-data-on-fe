@@ -1,14 +1,14 @@
 import { useState } from "react"
 
-import { CveTable } from "@/components/cve-table/CveTable"
-import { CveTablePagination } from "@/components/cve-table/CveTablePagination"
+import { FindingsTable } from "@/components/findings-table/FindingsTable"
+import { FindingsTablePagination } from "@/components/findings-table/FindingsTablePagination"
 import { Button } from "@/components/ui/button"
 import { useChunkPreviewQuery } from "@/hooks/vul/use-get-vul-chunk"
 import { PageLayout } from "@/layout/PageLayout"
 
 const PAGE_SIZE = 50
 
-export default function CvePage() {
+export default function FindingsPage() {
   const [page, setPage] = useState(1)
   const { data, isLoading, isError, refetch } = useChunkPreviewQuery()
 
@@ -20,7 +20,7 @@ export default function CvePage() {
       {isError ? (
         <div className="flex flex-col gap-[var(--space-sm)] p-[var(--space-lg)]">
           <p className="text-body text-ink-muted">
-            Could not load vulnerability data. Please try again.
+            Could not load findings. Please try again.
           </p>
           <Button
             type="button"
@@ -33,10 +33,10 @@ export default function CvePage() {
         </div>
       ) : (
         <div className="flex min-h-0 flex-1 flex-col bg-canvas">
-          <div className="min-h-0 flex-1 overflow-auto">
-            <CveTable records={pageSlice} isLoading={isLoading} />
+          <div className="min-h-0 flex-1">
+            <FindingsTable records={pageSlice} isLoading={isLoading} />
           </div>
-          <CveTablePagination
+          <FindingsTablePagination
             page={page}
             pageSize={PAGE_SIZE}
             totalRecords={totalRecords}
