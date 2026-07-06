@@ -1,3 +1,4 @@
+import { useRef } from "react"
 import { useParams } from "react-router-dom"
 
 import { CveDetailAffectedImages } from "@/components/cve-detail/CveDetailAffectedImages"
@@ -6,12 +7,14 @@ import { CveDetailHeader } from "@/components/cve-detail/CveDetailHeader"
 import { CveDetailMetrics } from "@/components/cve-detail/CveDetailMetrics"
 import { CveDetailRiskFactors } from "@/components/cve-detail/CveDetailRiskFactors"
 import { CveDetailTriage } from "@/components/cve-detail/CveDetailTriage"
+import { ExportPdfButton } from "@/components/export-pdf/ExportPdfButton"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useCveSummaryQuery } from "@/hooks/use-cve-summary-query"
 import { PageLayout } from "@/layout/PageLayout"
 
 export default function CveDetailPage() {
+  const exportRef = useRef<HTMLDivElement>(null)
   const { cveId } = useParams<{ cveId: string }>()
   const { data, isLoading, isError, refetch } = useCveSummaryQuery(cveId)
 
@@ -70,20 +73,34 @@ export default function CveDetailPage() {
   return (
     <PageLayout>
       <div className="mx-auto flex max-w-[1080px] flex-col gap-[var(--space-md)]">
-        <CveDetailHeader summary={data} />
-        <CveDetailDescription description={data.description} />
-        <CveDetailMetrics summary={data} />
-        <div className="grid gap-[var(--space-md)] lg:grid-cols-[1.35fr_1fr]">
-          <CveDetailRiskFactors riskFactors={data.riskFactors} />
-          <CveDetailTriage
-            breakdown={data.kaiStatusBreakdown}
-            findingCount={data.findingCount}
+        <div className="flex justify-end">
+          <ExportPdfButton
+            exportRootRef={exportRef}
+            filename={`${cveId}.pdf`}
+            disabled={isLoading || isError || !data}
           />
         </div>
-        <CveDetailAffectedImages
-          summary={data}
-          images={data.affectedImages}
-        />
+
+        <div
+          ref={exportRef}
+          data-export-root
+          className="flex flex-col gap-[var(--space-md)]"
+        >
+          <CveDetailHeader summary={data} />
+          <CveDetailDescription description={data.description} />
+          <CveDetailMetrics summary={data} />
+          <div className="grid gap-[var(--space-md)] lg:grid-cols-[1.35fr_1fr]">
+            <CveDetailRiskFactors riskFactors={data.riskFactors} />
+            <CveDetailTriage
+              breakdown={data.kaiStatusBreakdown}
+              findingCount={data.findingCount}
+            />
+          </div>
+          <CveDetailAffectedImages
+            summary={data}
+            images={data.affectedImages}
+          />
+        </div>
       </div>
     </PageLayout>
   )
