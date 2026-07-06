@@ -1,6 +1,6 @@
 import type { AnalyticsResponse } from "@/types/analytics/analytics"
-import { fetcher } from "@/lib/fetcher"
+import { fetchApi } from "@/lib/fetch"
 
 export function getAnalytics(): Promise<AnalyticsResponse> {
-  return fetcher("/data/analytics/analytics.json")
+  return fetchApi("/data/analytics/analytics.json")
 }

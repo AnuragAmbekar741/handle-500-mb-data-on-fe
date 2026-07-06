@@ -189,7 +189,7 @@ export type AnalyticsResponse = {
 
 ## `src/lib/`
 
-- Infrastructure only: `utils.ts` (`cn`), `query-client.ts`, shared `fetcher.ts`.
+- Infrastructure only: `cn.ts`, `query-client.ts`, shared `fetcher.ts`.
 - No React components.
 
 ```ts

@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import path from "path"
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
@@ -12,6 +13,9 @@ export default defineConfig({
     },
   },
   test: {
-    include: ["scripts/__tests__/**/*.test.ts"],
+    include: [
+      "scripts/__tests__/**/*.test.ts",
+      "src/lib/db/__tests__/**/*.test.ts",
+    ],
   },
 })
