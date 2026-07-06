@@ -3,6 +3,7 @@ import { useState } from "react"
 import { FindingsTable } from "@/components/findings-table/FindingsTable"
 import { FindingsTablePagination } from "@/components/findings-table/FindingsTablePagination"
 import { Button } from "@/components/ui/button"
+import { useHydrationStatus } from "@/hooks/app-hooks/use-hydration-status"
 import { useChunkPreviewQuery } from "@/hooks/vul/use-get-vul-chunk"
 import { PageLayout } from "@/layout/PageLayout"
 
@@ -11,6 +12,7 @@ const PAGE_SIZE = 50
 export default function FindingsPage() {
   const [page, setPage] = useState(1)
   const { data, isLoading, isError, refetch } = useChunkPreviewQuery()
+  useHydrationStatus(data)
 
   const totalRecords = data?.length ?? 0
   const pageSlice = data?.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE) ?? []

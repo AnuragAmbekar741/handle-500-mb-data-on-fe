@@ -1,0 +1,265 @@
+import { getManifest } from "@/api/vulnerabilities"
+import {
+  db,
+  HYDRATION_META_ID,
+  type HydrationMeta,
+} from "@/lib/db/schema"
+import type {
+  VulnerabilityChunkInfo,
+  VulnerabilityRecord,
+} from "@/types/vulnerability/vulnerability"
+
+export const HYDRATION_BATCH_SIZE = 1000
+export const HYDRATION_TOAST_ID = "hydration-progress"
+export const CHUNK_001_FILE = "chunk-001.ndjson"
+const VULNERABILITIES_BASE_URL = "/data/vulnerabilities/"
+
+export type HydrationProgress = {
+  currentChunk: number
+  totalChunks: number
+  recordsLoaded: number
+  chunkFile: string
+}
+
+export type HydrationStatus = "idle" | "hydrating" | "ready" | "error"
+
+export type HydrateStartMessage = {
+  type: "start"
+  chunks: VulnerabilityChunkInfo[]
+  baseUrl: string
+  startFromChunk?: number
+  totalChunks: number
+  initialRecordsLoaded: number
+}
+
+export type HydrateBatchMessage = {
+  type: "batch"
+  records: VulnerabilityRecord[]
+}
+
+export type HydrateProgressMessage = {
+  type: "progress"
+  currentChunk: number
+  totalChunks: number
+  recordsLoaded: number
+  chunkFile: string
+}
+
+export type HydrateDoneMessage = {
+  type: "done"
+  totalRecords: number
+}
+
+export type HydrateErrorMessage = {
+  type: "error"
+  message: string
+}
+
+export type HydrateWorkerMessage =
+  | HydrateBatchMessage
+  | HydrateProgressMessage
+  | HydrateDoneMessage
+  | HydrateErrorMessage
+
+type HydrateDatabaseOptions = {
+  seedRecords?: VulnerabilityRecord[]
+  onProgress?: (progress: HydrationProgress) => void
+  startFromChunk?: number
+}
+
+let hydrationPromise: Promise<void> | null = null
+let hydrationSucceeded = false
+let lastCompletedChunk = 0
+let recordsLoaded = 0
+
+export function getHydrationResumeState() {
+  return { lastCompletedChunk, recordsLoaded }
+}
+
+export function resetHydrationForRetry(): void {
+  hydrationPromise = null
+}
+
+/** Clears module hydration state — for tests only. */
+export function resetHydrationModuleState(): void {
+  hydrationPromise = null
+  hydrationSucceeded = false
+  lastCompletedChunk = 0
+  recordsLoaded = 0
+}
+
+export function hydrateDatabase(
+  options: HydrateDatabaseOptions = {}
+): Promise<void> {
+  if (hydrationSucceeded && !options.startFromChunk) {
+    return Promise.resolve()
+  }
+
+  if (hydrationPromise && !options.startFromChunk) {
+    return hydrationPromise
+  }
+
+  hydrationPromise = runHydration(options)
+  return hydrationPromise
+}
+
+async function runHydration(options: HydrateDatabaseOptions): Promise<void> {
+  const manifest = await getManifest()
+  const existingMeta = await db.hydrationMeta.get(HYDRATION_META_ID)
+
+  if (
+    existingMeta?.version === manifest.version &&
+    !options.startFromChunk
+  ) {
+    hydrationSucceeded = true
+    return
+  }
+
+  const isResume = (options.startFromChunk ?? 0) > 0 || lastCompletedChunk > 0
+
+  if (!isResume) {
+    await db.findings.clear()
+    lastCompletedChunk = 0
+    recordsLoaded = 0
+
+    if (options.seedRecords?.length) {
+      await bulkAddInBatches(options.seedRecords)
+      lastCompletedChunk = 1
+      recordsLoaded = options.seedRecords.length
+    }
+  } else if (
+    !options.startFromChunk &&
+    options.seedRecords?.length &&
+    lastCompletedChunk < 1
+  ) {
+    await bulkAddInBatches(options.seedRecords)
+    lastCompletedChunk = 1
+    recordsLoaded = options.seedRecords.length
+  }
+
+  const workerChunks = manifest.chunks.filter(
+    (chunk) => chunk.file !== CHUNK_001_FILE
+  )
+
+  const workerStartChunk =
+    options.startFromChunk ??
+    (lastCompletedChunk > 1 ? lastCompletedChunk + 1 : undefined)
+
+  await runWorker({
+    chunks: workerChunks,
+    totalChunks: manifest.chunks.length,
+    manifestVersion: manifest.version,
+    manifestTotalRecords: manifest.totalRecords,
+    startFromChunk: workerStartChunk,
+    onProgress: options.onProgress,
+  })
+
+  hydrationSucceeded = true
+}
+
+async function bulkAddInBatches(records: VulnerabilityRecord[]): Promise<void> {
+  for (let index = 0; index < records.length; index += HYDRATION_BATCH_SIZE) {
+    const batch = records.slice(index, index + HYDRATION_BATCH_SIZE)
+    await db.findings.bulkAdd(batch)
+  }
+}
+
+type RunWorkerOptions = {
+  chunks: VulnerabilityChunkInfo[]
+  totalChunks: number
+  manifestVersion: number
+  manifestTotalRecords: number
+  startFromChunk?: number
+  onProgress?: (progress: HydrationProgress) => void
+}
+
+function runWorker(options: RunWorkerOptions): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(
+      new URL("../workers/hydrate.worker.ts", import.meta.url),
+      { type: "module" }
+    )
+
+    let messageQueue: Promise<void> = Promise.resolve()
+
+    worker.onmessage = (event: MessageEvent<HydrateWorkerMessage>) => {
+      messageQueue = messageQueue
+        .then(() =>
+          handleWorkerMessage(event.data, worker, options, resolve, reject)
+        )
+        .catch((error: unknown) => {
+          worker.terminate()
+          hydrationPromise = null
+          reject(error instanceof Error ? error : new Error("Hydration failed"))
+        })
+    }
+
+    worker.onerror = (event) => {
+      worker.terminate()
+      hydrationPromise = null
+      reject(new Error(event.message || "Worker failed"))
+    }
+
+    const startMessage: HydrateStartMessage = {
+      type: "start",
+      chunks: options.chunks,
+      baseUrl: VULNERABILITIES_BASE_URL,
+      startFromChunk: options.startFromChunk,
+      totalChunks: options.totalChunks,
+      initialRecordsLoaded: recordsLoaded,
+    }
+
+    worker.postMessage(startMessage)
+  })
+}
+
+async function handleWorkerMessage(
+  message: HydrateWorkerMessage,
+  worker: Worker,
+  options: RunWorkerOptions,
+  resolve: () => void,
+  reject: (error: Error) => void
+): Promise<void> {
+  try {
+    if (message.type === "batch") {
+      await bulkAddInBatches(message.records)
+      return
+    }
+
+    if (message.type === "progress") {
+      lastCompletedChunk = message.currentChunk
+      recordsLoaded = message.recordsLoaded
+      options.onProgress?.({
+        currentChunk: message.currentChunk,
+        totalChunks: message.totalChunks,
+        recordsLoaded: message.recordsLoaded,
+        chunkFile: message.chunkFile,
+      })
+      return
+    }
+
+    if (message.type === "done") {
+      const meta: HydrationMeta = {
+        id: HYDRATION_META_ID,
+        version: options.manifestVersion,
+        hydratedAt: new Date().toISOString(),
+        totalRecords: options.manifestTotalRecords,
+      }
+
+      await db.hydrationMeta.put(meta)
+      worker.terminate()
+      resolve()
+      return
+    }
+
+    if (message.type === "error") {
+      worker.terminate()
+      hydrationPromise = null
+      reject(new Error(message.message))
+    }
+  } catch (error) {
+    worker.terminate()
+    hydrationPromise = null
+    reject(error instanceof Error ? error : new Error("Hydration failed"))
+  }
+}
