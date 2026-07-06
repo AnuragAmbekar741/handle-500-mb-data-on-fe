@@ -16,6 +16,7 @@ export default defineConfig({
     include: [
       "scripts/__tests__/**/*.test.ts",
       "src/lib/db/__tests__/**/*.test.ts",
+      "src/components/**/__tests__/**/*.test.ts",
     ],
   },
 })

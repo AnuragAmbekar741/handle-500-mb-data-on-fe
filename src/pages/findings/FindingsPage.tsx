@@ -6,12 +6,15 @@ import { Button } from "@/components/ui/button"
 import { useHydrationStatus } from "@/hooks/app-hooks/use-hydration-status"
 import { useFindingsQuery } from "@/hooks/use-findings-query"
 import { useChunkPreviewQuery } from "@/hooks/vul/use-get-vul-chunk"
+import { Filter } from "@/components/filter/Filter"
 import { PageLayout } from "@/layout/PageLayout"
+import { EMPTY_FINDINGS_FILTERS } from "@/types/findings-filter"
 
 const PAGE_SIZE = 50
 
 export default function FindingsPage() {
   const [page, setPage] = useState(1)
+  const [filters, setFilters] = useState(EMPTY_FINDINGS_FILTERS)
   const {
     data: seedRecords,
     isLoading: isSeedLoading,
@@ -56,8 +59,12 @@ export default function FindingsPage() {
         </div>
       ) : (
         <div className="flex min-h-0 flex-1 flex-col bg-canvas">
-          <div className="min-h-0 flex-1">
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="flex items-center justify-start border-b border-border px-3 py-2">
+              <Filter value={filters} onChange={setFilters} />
+            </div>
             <FindingsTable
+              className="min-h-0 flex-1"
               records={records}
               isLoading={showTableLoading}
               isEmpty={showEmpty}
