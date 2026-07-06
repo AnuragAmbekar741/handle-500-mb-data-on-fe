@@ -34,12 +34,14 @@ const COLUMN_WIDTH_CLASS: Record<string, string> = {
 type FindingsTableProps = {
   records: VulnerabilityRecord[]
   isLoading: boolean
+  isEmpty?: boolean
   className?: string
 }
 
 export function FindingsTable({
   records,
   isLoading,
+  isEmpty = false,
   className,
 }: FindingsTableProps) {
   const table = useReactTable({
@@ -77,17 +79,30 @@ export function FindingsTable({
           ))}
         </TableHeader>
         <TableBody>
-          {isLoading
-            ? Array.from({ length: SKELETON_ROW_COUNT }, (_, rowIndex) => (
-                <TableRow key={`skeleton-${rowIndex}`}>
-                  {Array.from({ length: COLUMN_COUNT }, (_, cellIndex) => (
-                    <TableCell key={`skeleton-${rowIndex}-${cellIndex}`}>
-                      <Skeleton className="h-4 w-full max-w-[120px]" />
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
-            : table.getRowModel().rows.map((row) => (
+          {isLoading ? (
+            Array.from({ length: SKELETON_ROW_COUNT }, (_, rowIndex) => (
+              <TableRow key={`skeleton-${rowIndex}`}>
+                {Array.from({ length: COLUMN_COUNT }, (_, cellIndex) => (
+                  <TableCell key={`skeleton-${rowIndex}-${cellIndex}`}>
+                    <Skeleton className="h-4 w-full max-w-[120px]" />
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))
+          ) : isEmpty ? (
+            <TableRow className="hover:bg-transparent">
+              <TableCell
+                colSpan={COLUMN_COUNT}
+                className="h-48 text-center align-middle"
+              >
+                <p className="text-body text-ink-muted">No findings yet</p>
+                <p className="text-caption text-ink-subtle">
+                  Findings will appear here once data is loaded.
+                </p>
+              </TableCell>
+            </TableRow>
+          ) : (
+            table.getRowModel().rows.map((row) => (
                 <TableRow key={row.id} className="border-hairline">
                   {row.getVisibleCells().map((cell) => (
                     <TableCell
@@ -101,7 +116,8 @@ export function FindingsTable({
                     </TableCell>
                   ))}
                 </TableRow>
-              ))}
+              ))
+          )}
         </TableBody>
       </Table>
     </div>

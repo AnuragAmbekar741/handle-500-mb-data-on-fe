@@ -7,6 +7,7 @@ type FindingsTablePaginationProps = {
   page: number
   pageSize: number
   totalRecords: number
+  isLoading?: boolean
   onPageChange: (page: number) => void
   className?: string
 }
@@ -15,12 +16,18 @@ export function FindingsTablePagination({
   page,
   pageSize,
   totalRecords,
+  isLoading = false,
   onPageChange,
   className,
 }: FindingsTablePaginationProps) {
   const totalPages = Math.max(1, Math.ceil(totalRecords / pageSize))
   const start = totalRecords === 0 ? 0 : (page - 1) * pageSize + 1
   const end = Math.min(page * pageSize, totalRecords)
+  const summary = isLoading
+    ? "Loading findings…"
+    : totalRecords === 0
+      ? "No findings"
+      : `Showing ${start.toLocaleString()}–${end.toLocaleString()} of ${totalRecords.toLocaleString()} findings`
 
   return (
     <div
@@ -29,11 +36,7 @@ export function FindingsTablePagination({
         className
       )}
     >
-      <p className="text-caption text-ink-muted">
-        {totalRecords === 0
-          ? "No findings"
-          : `Showing ${start.toLocaleString()}–${end.toLocaleString()} of ${totalRecords.toLocaleString()} findings`}
-      </p>
+      <p className="text-caption text-ink-muted">{summary}</p>
       <div className="flex items-center gap-[var(--space-xs)]">
         <Button
           type="button"
