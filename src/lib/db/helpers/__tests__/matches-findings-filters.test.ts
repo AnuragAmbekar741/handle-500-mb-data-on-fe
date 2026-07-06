@@ -1,0 +1,223 @@
+import { describe, expect, it } from "vitest"
+
+import {
+  hasActiveFindingsFilters,
+  mapKaiStatusFilterToDb,
+  matchesFindingsFilters,
+} from "@/lib/db/helpers/matches-findings-filters"
+import { EMPTY_FINDINGS_FILTERS, type FindingsFiltersValue } from "@/types/findings-filter"
+import type { VulnerabilityRecord } from "@/types/vulnerability/vulnerability"
+
+const baseRecord: VulnerabilityRecord = {
+  id: "test-1",
+  cve: "CVE-2024-0001",
+  severity: "high",
+  cvss: 8.0,
+  kaiStatus: "invalid - norisk",
+  riskFactors: ["Has fix", "Attack vector: network"],
+  published: "2024-06-01T00:00:00.000Z",
+  fixDate: "2024-06-15T00:00:00.000Z",
+  packageName: "pkg-a",
+  packageVersion: "1.0.0",
+  packageType: "jar",
+  status: "fixed",
+  link: "https://example.com",
+  owner: "system",
+  groupName: "group-a",
+  repoName: "repo-a",
+  imageName: "image-a",
+  imageVersion: "1.0.0",
+}
+
+describe("hasActiveFindingsFilters", () => {
+  it("returns false for empty filters", () => {
+    expect(hasActiveFindingsFilters(EMPTY_FINDINGS_FILTERS)).toBe(false)
+  })
+
+  it("returns true when any category has selections", () => {
+    expect(
+      hasActiveFindingsFilters({
+        ...EMPTY_FINDINGS_FILTERS,
+        severity: ["high"],
+      })
+    ).toBe(true)
+  })
+})
+
+describe("mapKaiStatusFilterToDb", () => {
+  it("maps filter values to DB kaiStatus", () => {
+    expect(mapKaiStatusFilterToDb("manual-norisk")).toBe("invalid - norisk")
+    expect(mapKaiStatusFilterToDb("ai-norisk")).toBe("ai-invalid-norisk")
+    expect(mapKaiStatusFilterToDb("untriaged")).toBeUndefined()
+  })
+})
+
+describe("matchesFindingsFilters", () => {
+  it("matches all records when filters are empty", () => {
+    expect(matchesFindingsFilters(baseRecord, EMPTY_FINDINGS_FILTERS)).toBe(
+      true
+    )
+  })
+
+  it("matches severity with OR within category", () => {
+    const filters = {
+      ...EMPTY_FINDINGS_FILTERS,
+      severity: ["high", "low"],
+    } satisfies FindingsFiltersValue
+
+    expect(matchesFindingsFilters(baseRecord, filters)).toBe(true)
+    expect(
+      matchesFindingsFilters(
+        { ...baseRecord, severity: "medium" },
+        filters
+      )
+    ).toBe(false)
+  })
+
+  it("matches kaiStatus untriaged", () => {
+    const filters = {
+      ...EMPTY_FINDINGS_FILTERS,
+      kaiStatus: ["untriaged"],
+    } satisfies FindingsFiltersValue
+
+    expect(
+      matchesFindingsFilters({ ...baseRecord, kaiStatus: undefined }, filters)
+    ).toBe(true)
+    expect(matchesFindingsFilters(baseRecord, filters)).toBe(false)
+  })
+
+  it("matches kaiStatus manual and ai with OR", () => {
+    const filters = {
+      ...EMPTY_FINDINGS_FILTERS,
+      kaiStatus: ["manual-norisk", "ai-norisk"],
+    } satisfies FindingsFiltersValue
+
+    expect(matchesFindingsFilters(baseRecord, filters)).toBe(true)
+    expect(
+      matchesFindingsFilters(
+        { ...baseRecord, kaiStatus: "ai-invalid-norisk" },
+        filters
+      )
+    ).toBe(true)
+    expect(
+      matchesFindingsFilters(
+        { ...baseRecord, kaiStatus: undefined },
+        filters
+      )
+    ).toBe(false)
+  })
+
+  it("matches fixStatus by fixDate presence", () => {
+    const fixedFilters = {
+      ...EMPTY_FINDINGS_FILTERS,
+      fixStatus: ["fixed"],
+    } satisfies FindingsFiltersValue
+    const openFilters = {
+      ...EMPTY_FINDINGS_FILTERS,
+      fixStatus: ["open"],
+    } satisfies FindingsFiltersValue
+
+    expect(matchesFindingsFilters(baseRecord, fixedFilters)).toBe(true)
+    expect(
+      matchesFindingsFilters(
+        { ...baseRecord, fixDate: undefined },
+        fixedFilters
+      )
+    ).toBe(false)
+    expect(
+      matchesFindingsFilters(
+        { ...baseRecord, fixDate: undefined },
+        openFilters
+      )
+    ).toBe(true)
+  })
+
+  it("matches riskFactors with OR within category", () => {
+    const filters = {
+      ...EMPTY_FINDINGS_FILTERS,
+      riskFactors: ["Dependency chain"],
+    }
+
+    expect(matchesFindingsFilters(baseRecord, filters)).toBe(false)
+    expect(
+      matchesFindingsFilters(
+        { ...baseRecord, riskFactors: ["Dependency chain"] },
+        filters
+      )
+    ).toBe(true)
+  })
+
+  it("matches packageName with OR within category", () => {
+    const filters = {
+      ...EMPTY_FINDINGS_FILTERS,
+      packageName: ["other-package"],
+    }
+
+    expect(matchesFindingsFilters(baseRecord, filters)).toBe(false)
+    expect(
+      matchesFindingsFilters(
+        { ...baseRecord, packageName: "pkg-a" },
+        { ...filters, packageName: ["other-package", "pkg-a"] }
+      )
+    ).toBe(true)
+  })
+
+  it("matches published calendar year", () => {
+    const filters = {
+      ...EMPTY_FINDINGS_FILTERS,
+      published: [2024],
+    }
+
+    expect(
+      matchesFindingsFilters(
+        { ...baseRecord, published: "2024-06-01T00:00:00.000Z" },
+        filters
+      )
+    ).toBe(true)
+    expect(
+      matchesFindingsFilters(
+        { ...baseRecord, published: "2023-06-01T00:00:00.000Z" },
+        filters
+      )
+    ).toBe(false)
+  })
+
+  it("matches any selected published year (OR)", () => {
+    const filters = {
+      ...EMPTY_FINDINGS_FILTERS,
+      published: [2024, 2022],
+    }
+
+    expect(
+      matchesFindingsFilters(
+        { ...baseRecord, published: "2024-06-01T00:00:00.000Z" },
+        filters
+      )
+    ).toBe(true)
+    expect(
+      matchesFindingsFilters(
+        { ...baseRecord, published: "2022-06-01T00:00:00.000Z" },
+        filters
+      )
+    ).toBe(true)
+    expect(
+      matchesFindingsFilters(
+        { ...baseRecord, published: "2023-06-01T00:00:00.000Z" },
+        filters
+      )
+    ).toBe(false)
+  })
+
+  it("requires AND across categories", () => {
+    const filters = {
+      ...EMPTY_FINDINGS_FILTERS,
+      severity: ["high"],
+      owner: ["user"],
+    } satisfies FindingsFiltersValue
+
+    expect(matchesFindingsFilters(baseRecord, filters)).toBe(false)
+    expect(
+      matchesFindingsFilters({ ...baseRecord, owner: "user" }, filters)
+    ).toBe(true)
+  })
+})

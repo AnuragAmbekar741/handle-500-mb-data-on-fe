@@ -1,0 +1,127 @@
+import type {
+  FindingsFiltersValue,
+  KaiStatusFilter,
+} from "@/types/findings-filter"
+import type {
+  KaiStatus,
+  VulnerabilityRecord,
+} from "@/types/vulnerability/vulnerability"
+
+export function hasActiveFindingsFilters(
+  filters: FindingsFiltersValue
+): boolean {
+  return (
+    filters.severity.length > 0 ||
+    filters.kaiStatus.length > 0 ||
+    filters.riskFactors.length > 0 ||
+    filters.fixStatus.length > 0 ||
+    filters.owner.length > 0 ||
+    filters.packageType.length > 0 ||
+    filters.packageName.length > 0 ||
+    filters.published.length > 0
+  )
+}
+
+export function mapKaiStatusFilterToDb(
+  value: KaiStatusFilter
+): KaiStatus | undefined {
+  switch (value) {
+    case "manual-norisk":
+      return "invalid - norisk"
+    case "ai-norisk":
+      return "ai-invalid-norisk"
+    case "untriaged":
+      return undefined
+  }
+}
+
+function matchesSeverity(
+  record: VulnerabilityRecord,
+  selected: FindingsFiltersValue["severity"]
+): boolean {
+  if (selected.length === 0) return true
+  return selected.includes(record.severity)
+}
+
+function matchesKaiStatus(
+  record: VulnerabilityRecord,
+  selected: FindingsFiltersValue["kaiStatus"]
+): boolean {
+  if (selected.length === 0) return true
+
+  return selected.some((filter) => {
+    if (filter === "untriaged") {
+      return record.kaiStatus === undefined
+    }
+
+    return record.kaiStatus === mapKaiStatusFilterToDb(filter)
+  })
+}
+
+function matchesRiskFactors(
+  record: VulnerabilityRecord,
+  selected: FindingsFiltersValue["riskFactors"]
+): boolean {
+  if (selected.length === 0) return true
+  return selected.some((factor) => record.riskFactors.includes(factor))
+}
+
+function matchesFixStatus(
+  record: VulnerabilityRecord,
+  selected: FindingsFiltersValue["fixStatus"]
+): boolean {
+  if (selected.length === 0) return true
+
+  const isFixed = Boolean(record.fixDate)
+  return selected.some((status) => (status === "fixed" ? isFixed : !isFixed))
+}
+
+function matchesOwner(
+  record: VulnerabilityRecord,
+  selected: FindingsFiltersValue["owner"]
+): boolean {
+  if (selected.length === 0) return true
+  return selected.includes(record.owner)
+}
+
+function matchesPackageType(
+  record: VulnerabilityRecord,
+  selected: FindingsFiltersValue["packageType"]
+): boolean {
+  if (selected.length === 0) return true
+  return selected.includes(record.packageType)
+}
+
+function matchesPackageName(
+  record: VulnerabilityRecord,
+  selected: FindingsFiltersValue["packageName"]
+): boolean {
+  if (selected.length === 0) return true
+  return selected.includes(record.packageName)
+}
+
+function matchesPublished(
+  record: VulnerabilityRecord,
+  selected: FindingsFiltersValue["published"]
+): boolean {
+  if (selected.length === 0) return true
+
+  const recordYear = Number(record.published.slice(0, 4))
+  return selected.includes(recordYear)
+}
+
+export function matchesFindingsFilters(
+  record: VulnerabilityRecord,
+  filters: FindingsFiltersValue
+): boolean {
+  return (
+    matchesSeverity(record, filters.severity) &&
+    matchesKaiStatus(record, filters.kaiStatus) &&
+    matchesRiskFactors(record, filters.riskFactors) &&
+    matchesFixStatus(record, filters.fixStatus) &&
+    matchesOwner(record, filters.owner) &&
+    matchesPackageType(record, filters.packageType) &&
+    matchesPackageName(record, filters.packageName) &&
+    matchesPublished(record, filters.published)
+  )
+}

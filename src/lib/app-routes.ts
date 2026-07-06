@@ -1,4 +1,4 @@
-import { BarChart3, Settings, ShieldAlert, type LucideIcon } from "lucide-react"
+import { BarChart3, ListChecks, Settings, type LucideIcon } from "lucide-react"
 
 export type AppRouteSection = "main" | "footer"
 
@@ -11,7 +11,7 @@ export type AppRoute = {
 
 export const appRoutes: AppRoute[] = [
   { title: "Analytics", path: "/analytics", icon: BarChart3, section: "main" },
-  { title: "CVE", path: "/cve", icon: ShieldAlert, section: "main" },
+  { title: "Findings", path: "/findings", icon: ListChecks, section: "main" },
   { title: "Settings", path: "/settings", icon: Settings, section: "footer" },
 ]
 

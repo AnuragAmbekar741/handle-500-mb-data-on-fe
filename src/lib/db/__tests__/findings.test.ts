@@ -1,0 +1,312 @@
+import "fake-indexeddb/auto"
+
+import { beforeAll, beforeEach, describe, expect, it } from "vitest"
+
+import { getFindingsPage } from "@/lib/db/findings"
+import { db } from "@/lib/db/schema"
+import { EMPTY_FINDINGS_FILTERS } from "@/types/findings-filter"
+import type { VulnerabilityRecord } from "@/types/vulnerability/vulnerability"
+
+const baseRecord: VulnerabilityRecord = {
+  id: "base",
+  cve: "CVE-2024-BASE",
+  severity: "high",
+  cvss: 8.0,
+  riskFactors: ["Has fix"],
+  published: "2024-01-01T00:00:00.000Z",
+  packageName: "pkg-a",
+  packageVersion: "1.0.0",
+  packageType: "jar",
+  status: "open",
+  link: "https://example.com",
+  owner: "system",
+  groupName: "group-a",
+  repoName: "repo-a",
+  imageName: "image-a",
+  imageVersion: "1.0.0",
+}
+
+const fixtures: VulnerabilityRecord[] = [
+  {
+    ...baseRecord,
+    id: "newest-high-system-fixed",
+    severity: "high",
+    owner: "system",
+    published: "2024-12-31T23:59:59.000Z",
+    fixDate: "2025-01-01T00:00:00.000Z",
+    kaiStatus: "invalid - norisk",
+    riskFactors: ["Has fix", "High severity"],
+  },
+  {
+    ...baseRecord,
+    id: "middle-medium-user-open",
+    severity: "medium",
+    owner: "user",
+    published: "2024-06-15T12:00:00.000Z",
+    kaiStatus: "ai-invalid-norisk",
+    packageType: "npm",
+    riskFactors: ["Attack vector: network"],
+  },
+  {
+    ...baseRecord,
+    id: "older-low-system-untriaged",
+    severity: "low",
+    owner: "system",
+    published: "2024-03-01T00:00:00.000Z",
+    kaiStatus: undefined,
+    packageType: "deb",
+  },
+  {
+    ...baseRecord,
+    id: "oldest-critical-user-fixed",
+    severity: "critical",
+    owner: "user",
+    published: "2024-01-01T00:00:00.000Z",
+    fixDate: "2024-02-01T00:00:00.000Z",
+    packageType: "rpm",
+    kaiStatus: "invalid - norisk",
+  },
+]
+
+describe("getFindingsPage", () => {
+  beforeAll(async () => {
+    await db.open()
+  })
+
+  beforeEach(async () => {
+    await db.findings.clear()
+  })
+
+  it("returns empty page when no records exist", async () => {
+    const result = await getFindingsPage({ page: 1, pageSize: 10 })
+
+    expect(result).toEqual({ records: [], totalRecords: 0 })
+  })
+
+  it("returns newest-first records on page 1 without filters", async () => {
+    await db.findings.bulkAdd(fixtures)
+
+    const result = await getFindingsPage({ page: 1, pageSize: 2 })
+
+    expect(result.totalRecords).toBe(4)
+    expect(result.records.map((r) => r.id)).toEqual([
+      "newest-high-system-fixed",
+      "middle-medium-user-open",
+    ])
+  })
+
+  it("returns correct offset on page 2 without filters", async () => {
+    await db.findings.bulkAdd(fixtures)
+
+    const result = await getFindingsPage({ page: 2, pageSize: 2 })
+
+    expect(result.totalRecords).toBe(4)
+    expect(result.records.map((r) => r.id)).toEqual([
+      "older-low-system-untriaged",
+      "oldest-critical-user-fixed",
+    ])
+  })
+
+  it("filters by severity", async () => {
+    await db.findings.bulkAdd(fixtures)
+
+    const result = await getFindingsPage({
+      page: 1,
+      pageSize: 10,
+      filters: { ...EMPTY_FINDINGS_FILTERS, severity: ["medium", "low"] },
+    })
+
+    expect(result.totalRecords).toBe(2)
+    expect(result.records.map((r) => r.id)).toEqual([
+      "middle-medium-user-open",
+      "older-low-system-untriaged",
+    ])
+  })
+
+  it("filters by kaiStatus untriaged", async () => {
+    await db.findings.bulkAdd(fixtures)
+
+    const result = await getFindingsPage({
+      page: 1,
+      pageSize: 10,
+      filters: { ...EMPTY_FINDINGS_FILTERS, kaiStatus: ["untriaged"] },
+    })
+
+    expect(result.totalRecords).toBe(1)
+    expect(result.records[0]?.id).toBe("older-low-system-untriaged")
+  })
+
+  it("filters by kaiStatus manual and ai with OR", async () => {
+    await db.findings.bulkAdd(fixtures)
+
+    const result = await getFindingsPage({
+      page: 1,
+      pageSize: 10,
+      filters: {
+        ...EMPTY_FINDINGS_FILTERS,
+        kaiStatus: ["manual-norisk", "ai-norisk"],
+      },
+    })
+
+    expect(result.totalRecords).toBe(3)
+    expect(result.records.map((r) => r.id)).toEqual([
+      "newest-high-system-fixed",
+      "middle-medium-user-open",
+      "oldest-critical-user-fixed",
+    ])
+  })
+
+  it("filters by fixStatus open and fixed", async () => {
+    await db.findings.bulkAdd(fixtures)
+
+    const openResult = await getFindingsPage({
+      page: 1,
+      pageSize: 10,
+      filters: { ...EMPTY_FINDINGS_FILTERS, fixStatus: ["open"] },
+    })
+    const fixedResult = await getFindingsPage({
+      page: 1,
+      pageSize: 10,
+      filters: { ...EMPTY_FINDINGS_FILTERS, fixStatus: ["fixed"] },
+    })
+
+    expect(openResult.totalRecords).toBe(2)
+    expect(openResult.records.map((r) => r.id)).toEqual([
+      "middle-medium-user-open",
+      "older-low-system-untriaged",
+    ])
+    expect(fixedResult.totalRecords).toBe(2)
+    expect(fixedResult.records.map((r) => r.id)).toEqual([
+      "newest-high-system-fixed",
+      "oldest-critical-user-fixed",
+    ])
+  })
+
+  it("filters by riskFactors with OR within category", async () => {
+    await db.findings.bulkAdd(fixtures)
+
+    const result = await getFindingsPage({
+      page: 1,
+      pageSize: 10,
+      filters: {
+        ...EMPTY_FINDINGS_FILTERS,
+        riskFactors: ["Attack vector: network", "High severity"],
+      },
+    })
+
+    expect(result.totalRecords).toBe(2)
+    expect(result.records.map((r) => r.id)).toEqual([
+      "newest-high-system-fixed",
+      "middle-medium-user-open",
+    ])
+  })
+
+  it("combines filters with AND across categories", async () => {
+    await db.findings.bulkAdd(fixtures)
+
+    const result = await getFindingsPage({
+      page: 1,
+      pageSize: 10,
+      filters: {
+        ...EMPTY_FINDINGS_FILTERS,
+        severity: ["high", "low"],
+        owner: ["system"],
+      },
+    })
+
+    expect(result.totalRecords).toBe(2)
+    expect(result.records.map((r) => r.id)).toEqual([
+      "newest-high-system-fixed",
+      "older-low-system-untriaged",
+    ])
+  })
+
+  it("paginates filtered results", async () => {
+    await db.findings.bulkAdd(fixtures)
+
+    const page1 = await getFindingsPage({
+      page: 1,
+      pageSize: 2,
+      filters: { ...EMPTY_FINDINGS_FILTERS, owner: ["system", "user"] },
+    })
+    const page2 = await getFindingsPage({
+      page: 2,
+      pageSize: 2,
+      filters: { ...EMPTY_FINDINGS_FILTERS, owner: ["system", "user"] },
+    })
+
+    expect(page1.totalRecords).toBe(4)
+    expect(page1.records).toHaveLength(2)
+    expect(page2.records).toHaveLength(2)
+    expect(page2.records[0]?.id).toBe("older-low-system-untriaged")
+  })
+
+  it("filters by packageType", async () => {
+    await db.findings.bulkAdd(fixtures)
+
+    const result = await getFindingsPage({
+      page: 1,
+      pageSize: 10,
+      filters: { ...EMPTY_FINDINGS_FILTERS, packageType: ["npm", "deb"] },
+    })
+
+    expect(result.totalRecords).toBe(2)
+    expect(result.records.map((r) => r.id)).toEqual([
+      "middle-medium-user-open",
+      "older-low-system-untriaged",
+    ])
+  })
+
+  it("filters by packageName", async () => {
+    await db.findings.bulkAdd(fixtures)
+
+    const result = await getFindingsPage({
+      page: 1,
+      pageSize: 10,
+      filters: {
+        ...EMPTY_FINDINGS_FILTERS,
+        packageName: ["pkg-a"],
+      },
+    })
+
+    expect(result.totalRecords).toBe(4)
+    expect(result.records.every((record) => record.packageName === "pkg-a")).toBe(
+      true
+    )
+  })
+
+  it("filters by published calendar year", async () => {
+    await db.findings.bulkAdd(fixtures)
+
+    const result = await getFindingsPage({
+      page: 1,
+      pageSize: 10,
+      filters: {
+        ...EMPTY_FINDINGS_FILTERS,
+        published: [2024],
+      },
+    })
+
+    expect(result.totalRecords).toBe(4)
+    expect(
+      result.records.every((record) => record.published.startsWith("2024"))
+    ).toBe(true)
+  })
+
+  it("combines packageName with severity using AND", async () => {
+    await db.findings.bulkAdd(fixtures)
+
+    const result = await getFindingsPage({
+      page: 1,
+      pageSize: 10,
+      filters: {
+        ...EMPTY_FINDINGS_FILTERS,
+        packageName: ["pkg-a"],
+        severity: ["high"],
+      },
+    })
+
+    expect(result.totalRecords).toBe(1)
+    expect(result.records[0]?.id).toBe("newest-high-system-fixed")
+  })
+})

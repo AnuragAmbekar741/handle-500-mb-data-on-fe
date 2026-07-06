@@ -1,6 +1,6 @@
 import type { KpiScope, VariantMetrics } from "@/types/analytics/analytics"
 
-import { KpiCard } from "@/components/analytics-kpi-grid/KpiCard"
+import { KpiCard } from "@/components/analytics-kpi/KpiCard"
 import { cn } from "@/lib/cn"
 
 type KpiDefinition = {
@@ -58,7 +58,7 @@ export function AnalyticsKpiGrid({
     <div
       className={cn(
         "grid gap-[var(--space-md)] sm:grid-cols-2 lg:grid-cols-5",
-        className,
+        className
       )}
     >
       {kpiDefinitions.map((definition) => (

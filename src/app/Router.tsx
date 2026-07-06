@@ -4,7 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom"
 import { AppLayout } from "@/layout/AppLayout"
 
 const AnalyticsPage = lazy(() => import("@/pages/analytics/AnalyticsPage"))
-const CvePage = lazy(() => import("@/pages/cve/CvePage"))
+const FindingsPage = lazy(() => import("@/pages/findings/FindingsPage"))
 const SettingsPage = lazy(() => import("@/pages/settings/SettingsPage"))
 
 export function Router() {
@@ -15,7 +15,7 @@ export function Router() {
           <Route element={<AppLayout />}>
             <Route path="/" element={<Navigate to="/analytics" replace />} />
             <Route path="/analytics" element={<AnalyticsPage />} />
-            <Route path="/cve" element={<CvePage />} />
+            <Route path="/findings" element={<FindingsPage />} />
             <Route path="/settings" element={<SettingsPage />} />
           </Route>
         </Routes>
