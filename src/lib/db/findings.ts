@@ -1,10 +1,9 @@
-import { loadSortedFindingsForPage } from "@/lib/db/helpers/load-sorted-findings-page"
-import { buildFilteredCollection } from "@/lib/db/helpers/build-filtered-collection"
+import { loadFindingsPage } from "@/lib/db/helpers/load-findings-page"
 import {
-  hasActiveAnalysisExclusions,
-  hasActiveFindingsFilters,
-} from "@/lib/db/helpers/matches-findings-filters"
-import { hasActiveSearchQuery } from "@/lib/db/helpers/matches-text-search"
+  getFilteredFindingsCount,
+  getFindingsSortedIds,
+  isDefaultFindingsView,
+} from "@/lib/db/helpers/load-filtered-findings"
 import { db } from "@/lib/db/schema"
 import {
   EMPTY_ANALYSIS_EXCLUSIONS,
@@ -23,13 +22,12 @@ export type FindingsQueryParams = {
 export type FindingsPageParams = FindingsQueryParams & {
   page: number
   pageSize: number
+  sortedIds?: string[]
 }
 
 export type FindingsPageResult = {
   records: VulnerabilityRecord[]
   totalRecords: number
-  scoredCount: number
-  isApproximate: boolean
   criticalRecordIds: string[]
 }
 
@@ -42,21 +40,14 @@ export async function getFindingsFilteredCount({
   search = "",
   analysisExclusions = EMPTY_ANALYSIS_EXCLUSIONS,
 }: FindingsQueryParams = {}): Promise<number> {
-  if (
-    !hasActiveFindingsFilters(filters) &&
-    !hasActiveSearchQuery(search) &&
-    !hasActiveAnalysisExclusions(analysisExclusions)
-  ) {
+  if (isDefaultFindingsView({ filters, search, analysisExclusions })) {
     return db.findings.count()
   }
 
-  const collection = buildFilteredCollection(
-    filters,
-    search,
-    analysisExclusions
-  )
-  return collection.count()
+  return getFilteredFindingsCount({ filters, search, analysisExclusions })
 }
+
+export { getFindingsSortedIds, isDefaultFindingsView }
 
 export async function getFindingsPage({
   page,
@@ -64,12 +55,14 @@ export async function getFindingsPage({
   filters = EMPTY_FINDINGS_FILTERS,
   search = "",
   analysisExclusions = EMPTY_ANALYSIS_EXCLUSIONS,
+  sortedIds,
 }: FindingsPageParams): Promise<FindingsPageResult> {
-  return loadSortedFindingsForPage({
+  return loadFindingsPage({
     page,
     pageSize,
     filters,
     search,
     analysisExclusions,
+    sortedIds,
   })
 }

@@ -64,7 +64,6 @@ export default function FindingsPage() {
   const records = data?.records ?? []
   const totalRecords = data?.totalRecords ?? 0
   const criticalRecordIds = data?.criticalRecordIds ?? []
-  const isApproximate = data?.isApproximate ?? false
   const isHydrating =
     hydrationStatus === "idle" || hydrationStatus === "hydrating"
   const hasActiveFilters = !isFiltersEmpty(filters)
@@ -180,7 +179,6 @@ export default function FindingsPage() {
             pageSize={PAGE_SIZE}
             totalRecords={totalRecords}
             isLoading={showTableLoading}
-            isApproximate={isApproximate}
             onPageChange={setPage}
           />
         </div>

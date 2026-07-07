@@ -48,6 +48,8 @@ const seedRecord: VulnerabilityRecord = {
   imageName: "image-a",
   imageVersion: "1.0.0",
   exposed: false,
+  criticalScore: 29,
+  displayOrder: 0,
 }
 
 const chunk002Records: VulnerabilityRecord[] = [
@@ -168,6 +170,14 @@ class MockWorker {
   }
 }
 
+function makeRecords(count: number): VulnerabilityRecord[] {
+  return Array.from({ length: count }, (_, index) => ({
+    ...seedRecord,
+    id: `filled-${index}`,
+    cve: `CVE-2024-${String(index).padStart(4, "0")}`,
+  }))
+}
+
 describe("hydrateDatabase", () => {
   beforeAll(async () => {
     vi.stubGlobal("Worker", MockWorker)
@@ -208,23 +218,78 @@ describe("hydrateDatabase", () => {
     vi.stubGlobal("Worker", MockWorker)
   })
 
-  it("skips hydration when manifest version matches hydrationMeta", async () => {
+  it("skips hydration when manifest version matches hydrationMeta and findings count matches", async () => {
+    const totalRecords = 10
+
+    await db.findings.bulkAdd(makeRecords(totalRecords))
     await db.hydrationMeta.put({
       id: HYDRATION_META_ID,
       version: 1,
+      hydratedAt: "2024-01-01T00:00:00.000Z",
+      totalRecords,
+    })
+
+    vi.mocked(getManifest).mockResolvedValue({
+      ...testManifest,
+      version: 1,
+      totalRecords,
+    })
+
+    await hydrateDatabase({ seedRecords: [seedRecord] })
+
+    expect(await db.findings.count()).toBe(totalRecords)
+    expect(vi.mocked(fetch)).not.toHaveBeenCalled()
+  })
+
+  it("re-hydrates when version matches but findings are empty", async () => {
+    await db.hydrationMeta.put({
+      id: HYDRATION_META_ID,
+      version: 2,
+      hydratedAt: "2024-01-01T00:00:00.000Z",
+      totalRecords: testManifest.totalRecords,
+    })
+
+    vi.mocked(getManifest).mockResolvedValue(testManifest)
+
+    await hydrateDatabase({ seedRecords: [seedRecord] })
+
+    expect(await db.findings.count()).toBe(4)
+    expect(vi.mocked(fetch)).toHaveBeenCalled()
+  })
+
+  it("re-hydrates when findings count is partial", async () => {
+    await db.findings.bulkAdd(makeRecords(3))
+    await db.hydrationMeta.put({
+      id: HYDRATION_META_ID,
+      version: 2,
       hydratedAt: "2024-01-01T00:00:00.000Z",
       totalRecords: 10,
     })
 
     vi.mocked(getManifest).mockResolvedValue({
       ...testManifest,
-      version: 1,
+      totalRecords: 10,
     })
 
     await hydrateDatabase({ seedRecords: [seedRecord] })
 
-    expect(await db.findings.count()).toBe(0)
-    expect(vi.mocked(fetch)).not.toHaveBeenCalled()
+    expect(await db.findings.count()).toBe(4)
+    expect(vi.mocked(fetch)).toHaveBeenCalled()
+  })
+
+  it("re-hydrates when module cache is warm but findings were cleared", async () => {
+    vi.mocked(getManifest).mockResolvedValue(testManifest)
+
+    await hydrateDatabase({ seedRecords: [seedRecord] })
+    expect(await db.findings.count()).toBe(4)
+
+    await db.findings.clear()
+    resetHydrationForRetry()
+
+    await hydrateDatabase({ seedRecords: [seedRecord] })
+
+    expect(await db.findings.count()).toBe(4)
+    expect(vi.mocked(fetch)).toHaveBeenCalled()
   })
 
   it("seeds chunk-001 and hydrates worker chunks into IndexedDB", async () => {

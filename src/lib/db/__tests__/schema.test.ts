@@ -23,6 +23,8 @@ const baseRecord: VulnerabilityRecord = {
   imageName: "image-a",
   imageVersion: "1.0.0",
   exposed: false,
+  criticalScore: 59.3,
+  displayOrder: 0,
 }
 
 const fixtures: VulnerabilityRecord[] = [

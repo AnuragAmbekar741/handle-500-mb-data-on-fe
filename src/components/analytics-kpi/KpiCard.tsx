@@ -33,20 +33,24 @@ export function KpiCard({
   if (isError) {
     return (
       <div
-        className={cn(cardClasses, "border-error/40 bg-error-soft", className)}
+        className={cn(
+          cardClasses,
+          "border-severity-critical/30 bg-severity-critical/10",
+          className
+        )}
         role="status"
         aria-label={`${title}: unable to load`}
       >
-        <p className="text-body-sm text-mute">{title}</p>
-        <p className={cn(valueClasses, "text-error")}>—</p>
-        <p className="text-caption text-error">Unable to load</p>
+        <p className="text-body-sm text-ink-muted">{title}</p>
+        <p className={cn(valueClasses, "text-severity-critical")}>—</p>
+        <p className="text-caption text-severity-critical">Unable to load</p>
       </div>
     )
   }
 
   return (
     <div className={cn(cardClasses, className)}>
-      <p className="text-body-sm text-mute">{title}</p>
+      <p className="text-body-sm text-ink-muted">{title}</p>
       <p className={valueClasses}>{value.toLocaleString("en-US")}</p>
     </div>
   )

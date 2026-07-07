@@ -103,6 +103,8 @@ describe("flatten-vulnerabilities", () => {
       "High severity",
     ])
     expect(springWeb!.exposed).toBe(false)
+    expect(springWeb!.criticalScore).toBeGreaterThan(0)
+    expect(springWeb!.displayOrder).toBe(0)
     expect(springWeb).not.toHaveProperty("description")
     expect(springWeb!.published).toBe("2024-04-16T06:30:28.000Z")
     expect(springWeb!.fixDate).toBe("2024-04-30T23:31:20.000Z")

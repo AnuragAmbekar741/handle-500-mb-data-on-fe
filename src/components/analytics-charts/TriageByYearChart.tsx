@@ -125,12 +125,12 @@ export const TriageByYearChart = memo(function TriageByYearChart({
   if (isError || !byYear) {
     return (
       <div
-        className={cn(cardClasses, "border-error/40 bg-error-soft", className)}
+        className={cn(cardClasses, "border-severity-critical/30 bg-severity-critical/10", className)}
         role="status"
         aria-label="Manual vs AI no-risk by year: unable to load"
       >
-        <p className="text-body-sm text-mute">Manual vs AI no-risk findings by year</p>
-        <p className="text-caption text-error flex flex-1 items-center justify-center">
+        <p className="text-body-sm text-ink-muted">Manual vs AI no-risk findings by year</p>
+        <p className="text-caption text-severity-critical flex flex-1 items-center justify-center">
           Unable to load
         </p>
       </div>
@@ -182,7 +182,14 @@ export const TriageByYearChart = memo(function TriageByYearChart({
               width={48}
               tickFormatter={(value: number) => formatCompactNumber(value)}
             />
-            <Tooltip content={TriageByYearTooltip} cursor={{ fill: "transparent" }} />
+            <Tooltip
+              content={
+                TriageByYearTooltip as React.ComponentProps<
+                  typeof Tooltip
+                >["content"]
+              }
+              cursor={{ fill: "transparent" }}
+            />
             {SERIES_KEYS.map((key) => (
               <Bar
                 key={key}

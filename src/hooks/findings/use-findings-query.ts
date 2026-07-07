@@ -1,6 +1,10 @@
 import { useQuery } from "@tanstack/react-query"
 
-import { getFindingsPage } from "@/lib/db/findings"
+import {
+  getFindingsPage,
+  getFindingsSortedIds,
+  isDefaultFindingsView,
+} from "@/lib/db/findings"
 import type {
   AnalysisExclusions,
   FindingsFiltersValue,
@@ -15,7 +19,21 @@ export function useFindingsQuery(
   analysisExclusions: AnalysisExclusions = EMPTY_ANALYSIS_EXCLUSIONS,
   enabled = true
 ) {
-  return useQuery({
+  const isDefaultView = isDefaultFindingsView({
+    filters,
+    search,
+    analysisExclusions,
+  })
+
+  const sortedIdsQuery = useQuery({
+    queryKey: ["findings", "sortedIds", filters, search, analysisExclusions],
+    queryFn: () =>
+      getFindingsSortedIds({ filters, search, analysisExclusions }),
+    enabled: enabled && !isDefaultView,
+    staleTime: Infinity,
+  })
+
+  const pageQuery = useQuery({
     queryKey: [
       "findings",
       "page",
@@ -24,6 +42,7 @@ export function useFindingsQuery(
       filters,
       search,
       analysisExclusions,
+      isDefaultView ? "default" : sortedIdsQuery.data,
     ],
     queryFn: () =>
       getFindingsPage({
@@ -32,8 +51,16 @@ export function useFindingsQuery(
         filters,
         search,
         analysisExclusions,
+        sortedIds: sortedIdsQuery.data,
       }),
-    enabled,
+    enabled: enabled && (isDefaultView || sortedIdsQuery.isSuccess),
     staleTime: 0,
   })
+
+  return {
+    data: pageQuery.data,
+    isLoading: sortedIdsQuery.isLoading || pageQuery.isLoading,
+    isFetching: sortedIdsQuery.isFetching || pageQuery.isFetching,
+    error: sortedIdsQuery.error ?? pageQuery.error,
+  }
 }

@@ -24,6 +24,8 @@ const baseRecord: VulnerabilityRecord = {
   imageName: "image-a",
   imageVersion: "1.0.0",
   exposed: false,
+  criticalScore: 0,
+  displayOrder: 0,
 }
 
 describe("computeCriticalScore", () => {

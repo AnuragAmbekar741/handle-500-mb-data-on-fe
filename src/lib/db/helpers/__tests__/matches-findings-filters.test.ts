@@ -34,6 +34,8 @@ const baseRecord: VulnerabilityRecord = {
   imageName: "image-a",
   imageVersion: "1.0.0",
   exposed: false,
+  criticalScore: 29,
+  displayOrder: 0,
 }
 
 describe("hasActiveFindingsFilters", () => {

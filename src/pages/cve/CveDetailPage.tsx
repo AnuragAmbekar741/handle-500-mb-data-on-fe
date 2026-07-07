@@ -12,6 +12,7 @@ import { ExportPdfButton } from "@/components/export-pdf/ExportPdfButton"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useCveSummaryQuery } from "@/hooks/cve/use-cve-summary-query"
+import { isValidSummaryId } from "@/lib/cve-summary-id"
 import { PageLayout } from "@/layout/PageLayout"
 
 export default function CveDetailPage() {
@@ -19,7 +20,7 @@ export default function CveDetailPage() {
   const { cveId } = useParams<{ cveId: string }>()
   const { data, isLoading, isError, refetch } = useCveSummaryQuery(cveId)
 
-  if (!cveId) {
+  if (!cveId || !isValidSummaryId(cveId)) {
     return (
       <PageLayout>
         <p className="text-body text-ink-muted">Invalid CVE identifier.</p>

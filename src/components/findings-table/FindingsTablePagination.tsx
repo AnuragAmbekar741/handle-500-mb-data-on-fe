@@ -1,12 +1,6 @@
-import { ChevronLeft, ChevronRight, Info } from "lucide-react"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
-import { SCORE_CAP } from "@/lib/findings/critical-score-thresholds"
 import { cn } from "@/lib/cn"
 
 type FindingsTablePaginationProps = {
@@ -14,7 +8,6 @@ type FindingsTablePaginationProps = {
   pageSize: number
   totalRecords: number
   isLoading?: boolean
-  isApproximate?: boolean
   onPageChange: (page: number) => void
   className?: string
 }
@@ -24,7 +17,6 @@ export function FindingsTablePagination({
   pageSize,
   totalRecords,
   isLoading = false,
-  isApproximate = false,
   onPageChange,
   className,
 }: FindingsTablePaginationProps) {
@@ -44,25 +36,7 @@ export function FindingsTablePagination({
         className
       )}
     >
-      <div className="flex min-w-0 flex-wrap items-center gap-[var(--space-xs)]">
-        <p className="text-caption text-ink-muted">{summary}</p>
-        {isApproximate && !isLoading ? (
-          <Tooltip>
-            <TooltipTrigger
-              type="button"
-              className="inline-flex shrink-0 text-ink-subtle hover:text-ink-muted"
-              aria-label={`Most critical based on top ${SCORE_CAP.toLocaleString("en-US")} of ${totalRecords.toLocaleString("en-US")} findings`}
-            >
-              <Info className="size-3.5" />
-            </TooltipTrigger>
-            <TooltipContent side="top">
-              Most critical based on top{" "}
-              {SCORE_CAP.toLocaleString("en-US")} of{" "}
-              {totalRecords.toLocaleString("en-US")} findings
-            </TooltipContent>
-          </Tooltip>
-        ) : null}
-      </div>
+      <p className="text-caption text-ink-muted">{summary}</p>
       <div className="flex shrink-0 items-center gap-[var(--space-xs)]">
         <Button
           type="button"

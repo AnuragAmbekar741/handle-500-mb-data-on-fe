@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto"
 
+import { computeCriticalScore } from "../../src/lib/findings/compute-critical-score"
 import type {
   KaiStatus,
   Owner,
@@ -231,7 +232,7 @@ export function normalizeVulnerability(
       packageVersion
     )
 
-  const record: VulnerabilityRecord = {
+  const record: Omit<VulnerabilityRecord, "criticalScore" | "displayOrder"> = {
     id: hashFindingId(resolvedCompositeKey),
     cve,
     severity: parseSeverity(vulnerability.severity),
@@ -261,7 +262,16 @@ export function normalizeVulnerability(
     record.fixDate = fixDate
   }
 
-  return record
+  const withScoreFields: VulnerabilityRecord = {
+    ...record,
+    criticalScore: 0,
+    displayOrder: 0,
+  }
+
+  return {
+    ...withScoreFields,
+    criticalScore: computeCriticalScore(withScoreFields),
+  }
 }
 
 export function flattenVulnerabilityRecords(

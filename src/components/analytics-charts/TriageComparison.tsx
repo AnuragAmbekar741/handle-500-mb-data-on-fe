@@ -62,12 +62,12 @@ export const TriageComparison = memo(function TriageComparison({
   if (isError || !triage) {
     return (
       <div
-        className={cn(cardClasses, "border-error/40 bg-error-soft", className)}
+        className={cn(cardClasses, "border-severity-critical/30 bg-severity-critical/10", className)}
         role="status"
         aria-label="Triage breakdown: unable to load"
       >
-        <p className="text-body-sm text-mute">Triage Breakdown</p>
-        <p className="flex flex-1 items-center justify-center text-caption text-error">
+        <p className="text-body-sm text-ink-muted">Triage Breakdown</p>
+        <p className="flex flex-1 items-center justify-center text-caption text-severity-critical">
           Unable to load
         </p>
       </div>
@@ -76,7 +76,7 @@ export const TriageComparison = memo(function TriageComparison({
 
   return (
     <div className={cn(cardClasses, className)}>
-      <p className="text-body-sm text-mute">Triage Breakdown</p>
+      <p className="text-body-sm text-ink-muted">Triage Breakdown</p>
       <div className="min-h-[220px] flex-1">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart

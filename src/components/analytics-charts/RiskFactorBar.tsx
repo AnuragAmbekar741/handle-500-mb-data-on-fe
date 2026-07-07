@@ -57,12 +57,12 @@ export const RiskFactorBar = memo(function RiskFactorBar({
   if (isError || !riskFactors) {
     return (
       <div
-        className={cn(cardClasses, "border-error/40 bg-error-soft", className)}
+        className={cn(cardClasses, "border-severity-critical/30 bg-severity-critical/10", className)}
         role="status"
         aria-label="Risk factor frequency: unable to load"
       >
-        <p className="text-body-sm text-mute">Risk Factor Frequency</p>
-        <p className="flex flex-1 items-center justify-center text-caption text-error">
+        <p className="text-body-sm text-ink-muted">Risk Factor Frequency</p>
+        <p className="flex flex-1 items-center justify-center text-caption text-severity-critical">
           Unable to load
         </p>
       </div>
@@ -71,7 +71,7 @@ export const RiskFactorBar = memo(function RiskFactorBar({
 
   return (
     <div className={cn(cardClasses, className)}>
-      <p className="text-body-sm text-mute">Risk Factor Frequency</p>
+      <p className="text-body-sm text-ink-muted">Risk Factor Frequency</p>
       <div className="min-h-[400px] flex-1">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart

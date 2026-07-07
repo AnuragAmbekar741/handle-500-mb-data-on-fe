@@ -1,5 +1,3 @@
-export const SCORE_CAP = 10_000
-
 export const CRITICAL_SCORE_THRESHOLD = 80
 
 export const CVSS_SCORE_MULTIPLIER = 3

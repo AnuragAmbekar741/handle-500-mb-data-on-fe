@@ -62,12 +62,12 @@ export const SeverityDonut = memo(function SeverityDonut({
   if (isError || !severity) {
     return (
       <div
-        className={cn(cardClasses, "border-error/40 bg-error-soft", className)}
+        className={cn(cardClasses, "border-severity-critical/30 bg-severity-critical/10", className)}
         role="status"
         aria-label="Severity distribution: unable to load"
       >
-        <p className="text-body-sm text-mute">Severity Distribution</p>
-        <p className="text-caption text-error flex flex-1 items-center justify-center">
+        <p className="text-body-sm text-ink-muted">Severity Distribution</p>
+        <p className="text-caption text-severity-critical flex flex-1 items-center justify-center">
           Unable to load
         </p>
       </div>
@@ -76,7 +76,7 @@ export const SeverityDonut = memo(function SeverityDonut({
 
   return (
     <div className={cn(cardClasses, className)}>
-      <p className="text-body-sm text-mute">Severity Distribution</p>
+      <p className="text-body-sm text-ink-muted">Severity Distribution</p>
       <div className="grid min-h-[220px] flex-1 grid-cols-1 gap-[var(--space-md)] sm:grid-cols-2">
         <div className="min-h-[200px]">
           <ResponsiveContainer width="100%" height="100%">

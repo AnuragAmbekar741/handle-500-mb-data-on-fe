@@ -26,7 +26,3 @@ export function computeCriticalScore(record: VulnerabilityRecord): number {
 export function isMostCritical(score: number): boolean {
   return score >= CRITICAL_SCORE_THRESHOLD
 }
-
-export function isMostCriticalRecord(record: VulnerabilityRecord): boolean {
-  return isMostCritical(computeCriticalScore(record))
-}

@@ -91,7 +91,7 @@ export default function AnalyticsPage() {
 
             {isError ? (
               <div className="flex flex-col gap-[var(--space-sm)]">
-                <p className="text-body-md text-body">
+                <p className="text-body text-ink-muted">
                   Could not load analytics data. Please try again.
                 </p>
                 <Button

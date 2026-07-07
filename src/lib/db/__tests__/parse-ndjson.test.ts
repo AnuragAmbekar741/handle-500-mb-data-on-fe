@@ -21,6 +21,8 @@ const sampleRecord: VulnerabilityRecord = {
   imageName: "image-a",
   imageVersion: "1.0.0",
   exposed: false,
+  criticalScore: 69.4,
+  displayOrder: 0,
 }
 
 describe("parseNdjson", () => {

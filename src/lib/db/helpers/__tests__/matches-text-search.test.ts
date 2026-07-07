@@ -24,6 +24,8 @@ const record: VulnerabilityRecord = {
   imageName: "registry.example.io/python-app",
   imageVersion: "1.0.0",
   exposed: false,
+  criticalScore: 29,
+  displayOrder: 0,
 }
 
 describe("matches-text-search", () => {
