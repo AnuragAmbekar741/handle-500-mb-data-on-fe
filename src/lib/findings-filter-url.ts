@@ -1,8 +1,12 @@
 import type {
+  AnalysisExclusions,
   FilterCategoryId,
   FindingsFiltersValue,
   FixStatusFilter,
   KaiStatusFilter,
+} from "@/types/findings-filter"
+import {
+  EMPTY_ANALYSIS_EXCLUSIONS,
 } from "@/types/findings-filter"
 import type { Owner, Severity } from "@/types/vulnerability/vulnerability"
 
@@ -168,9 +172,52 @@ export function parseFindingsSearchFromSearchParams(
   return (params.get("q") ?? "").trim()
 }
 
+function parseAnalysisFlag(value: string | null): boolean {
+  return value === "1" || value === "true"
+}
+
+export function parseAnalysisExclusionsFromSearchParams(
+  params: URLSearchParams
+): AnalysisExclusions {
+  return {
+    excludeManual: parseAnalysisFlag(params.get("analysis")),
+    excludeAi: parseAnalysisFlag(params.get("ai")),
+  }
+}
+
+export function serializeAnalysisExclusionsToSearchParams(
+  exclusions: AnalysisExclusions,
+  params: URLSearchParams
+): URLSearchParams {
+  if (exclusions.excludeManual) {
+    params.set("analysis", "1")
+  }
+
+  if (exclusions.excludeAi) {
+    params.set("ai", "1")
+  }
+
+  return params
+}
+
+export type FindingsUrlState = {
+  filters: FindingsFiltersValue
+  search: string
+  analysisExclusions: AnalysisExclusions
+}
+
+export function parseFindingsUrlState(params: URLSearchParams): FindingsUrlState {
+  return {
+    filters: parseFindingsFiltersFromSearchParams(params),
+    search: parseFindingsSearchFromSearchParams(params),
+    analysisExclusions: parseAnalysisExclusionsFromSearchParams(params),
+  }
+}
+
 export function serializeFindingsUrlState(
   filters: FindingsFiltersValue,
-  search: string
+  search: string,
+  analysisExclusions: AnalysisExclusions = EMPTY_ANALYSIS_EXCLUSIONS
 ): URLSearchParams {
   const params = serializeFindingsFiltersToSearchParams(filters)
   const trimmedSearch = search.trim()
@@ -179,5 +226,17 @@ export function serializeFindingsUrlState(
     params.set("q", trimmedSearch)
   }
 
+  serializeAnalysisExclusionsToSearchParams(analysisExclusions, params)
+
   return params
+}
+
+export function serializeFindingsUrlStateFromParts(
+  state: FindingsUrlState
+): URLSearchParams {
+  return serializeFindingsUrlState(
+    state.filters,
+    state.search,
+    state.analysisExclusions
+  )
 }

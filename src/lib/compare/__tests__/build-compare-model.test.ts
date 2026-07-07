@@ -136,9 +136,6 @@ describe("buildCompareModel", () => {
     expect(model.overlap.commonPackages).toEqual(["spring-web"])
     expect(model.overlap.pairImageOverlaps).toHaveLength(1)
     expect(model.overlap.pairImageOverlaps[0]?.count).toBe(1)
-    expect(model.overlap.pairImageOverlaps[0]?.images).toEqual([
-      "app_gonzfixi:1.0.5",
-    ])
   })
 
   it("requires at least two summaries", () => {

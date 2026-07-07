@@ -8,25 +8,11 @@ import {
 } from "@/components/findings-table/helpers/severity-styles"
 import type { KaiStatus, Severity } from "@/types/vulnerability/vulnerability"
 
-export const NEUTRAL_BADGE_CLASS =
-  "border-hairline bg-surface-3 text-ink-muted"
-
-export const MONO_BADGE_CLASS =
-  "border-hairline bg-surface-3 text-mono text-ink"
-
 export const SUCCESS_BADGE_CLASS =
   "border-semantic-success/30 bg-semantic-success/10 text-semantic-success"
 
 const CVSS_RING_RADIUS = 22
 export const CVSS_RING_CIRCUMFERENCE = 2 * Math.PI * CVSS_RING_RADIUS
-
-export function upstreamStatusBadgeClass(status: string): string {
-  const normalized = status.toLowerCase()
-  if (normalized.includes("fixed")) {
-    return SUCCESS_BADGE_CLASS
-  }
-  return NEUTRAL_BADGE_CLASS
-}
 
 export function getSeverityColor(severity: Severity): string {
   return SEVERITY_CHART_COLORS[severity]

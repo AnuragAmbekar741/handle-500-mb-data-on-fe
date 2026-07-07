@@ -19,7 +19,6 @@ export type CompareRiskFactorRow = {
 export type ComparePairImageOverlap = {
   cves: [string, string]
   count: number
-  images: string[]
 }
 
 export type CompareIsolation = {
@@ -41,14 +40,6 @@ const COLUMN_LABELS = ["A", "B", "C"]
 
 function compareImageKey(image: AffectedImage): string {
   return `${image.groupName}:${image.repoName}:${image.imageName}:${image.imageVersion}`
-}
-
-export function formatCompareImageRef(image: AffectedImage): string {
-  const { imageName, imageVersion } = image
-  if (!imageVersion || imageName.endsWith(`:${imageVersion}`)) {
-    return imageName
-  }
-  return `${imageName}:${imageVersion}`
 }
 
 function uniqueImageKeys(images: AffectedImage[]): Set<string> {
@@ -124,7 +115,6 @@ function buildRiskMatrix(summaries: CveSummary[]): CompareRiskFactorRow[] {
 function buildPairOverlaps(
   summaries: CveSummary[],
   imageKeysByCve: Map<string, Set<string>>,
-  imagesByKey: Map<string, AffectedImage>,
 ): ComparePairImageOverlap[] {
   const overlaps: ComparePairImageOverlap[] = []
 
@@ -140,10 +130,6 @@ function buildPairOverlaps(
       overlaps.push({
         cves: [left.cve, right.cve],
         count: sharedKeys.length,
-        images: sharedKeys
-          .map((key) => imagesByKey.get(key))
-          .filter((image): image is AffectedImage => image !== undefined)
-          .map(formatCompareImageRef),
       })
     }
   }
@@ -183,19 +169,11 @@ export function buildCompareModel(summaries: CveSummary[]): CompareModel {
 
   const imageKeysByCve = new Map<string, Set<string>>()
   const packageSets: Set<string>[] = []
-  const imagesByKey = new Map<string, AffectedImage>()
 
   for (const summary of summaries) {
     const keys = uniqueImageKeys(summary.affectedImages)
     imageKeysByCve.set(summary.cve, keys)
     packageSets.push(uniquePackageNames(summary.affectedImages))
-
-    for (const image of summary.affectedImages) {
-      const key = compareImageKey(image)
-      if (!imagesByKey.has(key)) {
-        imagesByKey.set(key, image)
-      }
-    }
   }
 
   const commonPackages = [...intersectSets(packageSets)].sort()
@@ -218,11 +196,7 @@ export function buildCompareModel(summaries: CveSummary[]): CompareModel {
     riskMatrix: buildRiskMatrix(summaries),
     overlap: {
       commonPackages,
-      pairImageOverlaps: buildPairOverlaps(
-        summaries,
-        imageKeysByCve,
-        imagesByKey,
-      ),
+      pairImageOverlaps: buildPairOverlaps(summaries, imageKeysByCve),
       isolated: buildIsolation(summaries, imageKeysByCve),
     },
   }

@@ -1,5 +1,6 @@
 import { useState } from "react"
 
+import { AnalysisFilterBar } from "@/components/analysis-filter-bar/AnalysisFilterBar"
 import { Filter } from "@/components/filter/Filter"
 import { isFiltersEmpty } from "@/components/filter/helpers/filter-count"
 import { AppToolbar } from "@/components/app-toolbar/AppToolbar"
@@ -8,11 +9,14 @@ import { FindingsSearch } from "@/components/findings-search/FindingsSearch"
 import { FindingsTable } from "@/components/findings-table/FindingsTable"
 import { FindingsTablePagination } from "@/components/findings-table/FindingsTablePagination"
 import { Button } from "@/components/ui/button"
+import { useAnalysisExclusionsUrl } from "@/hooks/findings/use-analysis-exclusions-url"
+import { useFindingsBaselineCount } from "@/hooks/findings/use-findings-baseline-count"
 import { useFindingsFiltersUrl } from "@/hooks/findings/use-findings-filters-url"
 import { useFindingsQuery } from "@/hooks/findings/use-findings-query"
 import { useFindingsSearchUrl } from "@/hooks/findings/use-findings-search-url"
 import { useHydrationStatus } from "@/hooks/findings/use-hydration-status"
 import { useChunkPreviewQuery } from "@/hooks/vul/use-get-vul-chunk"
+import { hasActiveAnalysisExclusions } from "@/lib/db/helpers/matches-findings-filters"
 import { hasActiveSearchQuery } from "@/lib/db/helpers/matches-text-search"
 import { PageLayout } from "@/layout/PageLayout"
 import { EMPTY_FINDINGS_FILTERS } from "@/types/findings-filter"
@@ -23,6 +27,7 @@ export default function FindingsPage() {
   const [page, setPage] = useState(1)
   const [filters, setFilters] = useFindingsFiltersUrl()
   const [search, setSearch] = useFindingsSearchUrl()
+  const [analysisExclusions, setAnalysisExclusions] = useAnalysisExclusionsUrl()
   const {
     data: seedRecords,
     isLoading: isSeedLoading,
@@ -41,7 +46,20 @@ export default function FindingsPage() {
     data,
     isLoading: isFindingsLoading,
     isFetching: isFindingsFetching,
-  } = useFindingsQuery(page, PAGE_SIZE, filters, search, findingsEnabled)
+  } = useFindingsQuery(
+    page,
+    PAGE_SIZE,
+    filters,
+    search,
+    analysisExclusions,
+    findingsEnabled
+  )
+  const { data: baselineCount, isLoading: isBaselineCountLoading } =
+    useFindingsBaselineCount(
+      filters,
+      search,
+      findingsEnabled && hasActiveAnalysisExclusions(analysisExclusions)
+    )
 
   const records = data?.records ?? []
   const totalRecords = data?.totalRecords ?? 0
@@ -64,6 +82,13 @@ export default function FindingsPage() {
 
   function handleSearchChange(next: string) {
     setSearch(next)
+    setPage(1)
+  }
+
+  function handleAnalysisExclusionsChange(
+    next: typeof analysisExclusions
+  ) {
+    setAnalysisExclusions(next)
     setPage(1)
   }
 
@@ -110,6 +135,14 @@ export default function FindingsPage() {
                 value={search}
                 onChange={handleSearchChange}
                 disabled={isHydrating}
+              />
+              <AnalysisFilterBar
+                value={analysisExclusions}
+                onChange={handleAnalysisExclusionsChange}
+                disabled={isHydrating}
+                filteredCount={totalRecords}
+                baselineCount={baselineCount}
+                isImpactLoading={isBaselineCountLoading || showTableLoading}
               />
             </AppToolbar>
             <FindingsTable

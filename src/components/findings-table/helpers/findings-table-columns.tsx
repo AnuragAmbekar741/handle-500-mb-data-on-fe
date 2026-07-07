@@ -3,8 +3,6 @@ import { Link } from "react-router-dom"
 
 import { FindingHoverCard } from "@/components/findings-table/hover-card/FindingHoverCard"
 import { CveDetailCard } from "@/components/findings-table/hover-card/helpers/cve-detail-card"
-import { ImageDetailCard } from "@/components/findings-table/hover-card/helpers/image-detail-card"
-import { PackageDetailCard } from "@/components/findings-table/hover-card/helpers/package-detail-card"
 import { formatPublished } from "@/components/findings-table/helpers/format-published"
 import {
   KAI_STATUS_LABELS,
@@ -61,31 +59,19 @@ export const findingsTableColumns = [
   columnHelper.display({
     id: "package",
     header: "Package",
-    cell: ({ row }) => {
-      const packageName = row.original.packageName
-      return (
-        <FindingHoverCard
-          trigger={packageName}
-          triggerClassName="text-body-sm text-ink"
-        >
-          <PackageDetailCard record={row.original} />
-        </FindingHoverCard>
-      )
-    },
+    cell: ({ row }) => (
+      <span className="text-body-sm block truncate text-ink">
+        {row.original.packageName}
+      </span>
+    ),
   }),
   columnHelper.accessor("imageName", {
     header: "Image",
-    cell: ({ getValue, row }) => {
-      const imageName = getValue()
-      return (
-        <FindingHoverCard
-          trigger={imageName}
-          triggerClassName="text-body-sm text-ink-muted"
-        >
-          <ImageDetailCard record={row.original} />
-        </FindingHoverCard>
-      )
-    },
+    cell: ({ getValue }) => (
+      <span className="text-body-sm block truncate text-ink-muted">
+        {getValue()}
+      </span>
+    ),
   }),
   columnHelper.accessor("fixDate", {
     header: "Fix",

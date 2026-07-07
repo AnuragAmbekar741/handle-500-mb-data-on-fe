@@ -41,16 +41,12 @@ export default function ComparePage() {
   return (
     <PageLayout className="overflow-hidden p-0">
       <div className="flex min-h-0 flex-1 flex-col">
-        <AppToolbar
-          end={
-            <ExportPdfButton
-              exportRootRef={exportRef}
-              filename={exportFilename}
-              disabled={!isReady || isLoading || isError || !model}
-            />
-          }
-        >
-          <span className="text-caption text-ink-subtle">CVE comparison</span>
+        <AppToolbar>
+          <ExportPdfButton
+            exportRootRef={exportRef}
+            filename={exportFilename}
+            disabled={!isReady || isLoading || isError || !model}
+          />
         </AppToolbar>
 
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-[var(--space-lg)]">

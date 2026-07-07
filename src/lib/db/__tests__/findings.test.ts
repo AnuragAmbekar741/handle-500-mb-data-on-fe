@@ -2,7 +2,7 @@ import "fake-indexeddb/auto"
 
 import { beforeAll, beforeEach, describe, expect, it } from "vitest"
 
-import { getFindingsPage } from "@/lib/db/findings"
+import { getFindingsFilteredCount, getFindingsPage } from "@/lib/db/findings"
 import { db } from "@/lib/db/schema"
 import { EMPTY_FINDINGS_FILTERS } from "@/types/findings-filter"
 import type { VulnerabilityRecord } from "@/types/vulnerability/vulnerability"
@@ -398,5 +398,49 @@ describe("getFindingsPage", () => {
 
     expect(result.totalRecords).toBe(1)
     expect(result.records[0]?.id).toBe("search-high")
+  })
+
+  it("filters by analysis exclusions only", async () => {
+    await db.findings.bulkAdd(fixtures)
+
+    const manualExcluded = await getFindingsPage({
+      page: 1,
+      pageSize: 10,
+      analysisExclusions: { excludeManual: true, excludeAi: false },
+    })
+    const aiExcluded = await getFindingsPage({
+      page: 1,
+      pageSize: 10,
+      analysisExclusions: { excludeManual: false, excludeAi: true },
+    })
+    const bothExcluded = await getFindingsPage({
+      page: 1,
+      pageSize: 10,
+      analysisExclusions: { excludeManual: true, excludeAi: true },
+    })
+
+    expect(manualExcluded.totalRecords).toBe(2)
+    expect(manualExcluded.records.map((record) => record.id)).toEqual([
+      "middle-medium-user-open",
+      "older-low-system-untriaged",
+    ])
+    expect(aiExcluded.totalRecords).toBe(3)
+    expect(aiExcluded.records.map((record) => record.id)).toEqual([
+      "newest-high-system-fixed",
+      "older-low-system-untriaged",
+      "oldest-critical-user-fixed",
+    ])
+    expect(bothExcluded.totalRecords).toBe(1)
+    expect(bothExcluded.records[0]?.id).toBe("older-low-system-untriaged")
+  })
+
+  it("returns filtered count without pagination", async () => {
+    await db.findings.bulkAdd(fixtures)
+
+    const count = await getFindingsFilteredCount({
+      analysisExclusions: { excludeManual: true, excludeAi: true },
+    })
+
+    expect(count).toBe(1)
   })
 })

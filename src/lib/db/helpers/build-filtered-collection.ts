@@ -1,10 +1,15 @@
 import {
   mapKaiStatusFilterToDb,
+  matchesAnalysisExclusions,
   matchesFindingsFilters,
 } from "@/lib/db/helpers/matches-findings-filters"
 import { matchesTextSearch } from "@/lib/db/helpers/matches-text-search"
 import { db } from "@/lib/db/schema"
-import type { FindingsFiltersValue } from "@/types/findings-filter"
+import type {
+  AnalysisExclusions,
+  FindingsFiltersValue,
+} from "@/types/findings-filter"
+import { EMPTY_ANALYSIS_EXCLUSIONS } from "@/types/findings-filter"
 import type { KaiStatus } from "@/types/vulnerability/vulnerability"
 
 function getIndexedKaiStatusValues(
@@ -18,7 +23,8 @@ function getIndexedKaiStatusValues(
 
 export function buildFilteredCollection(
   filters: FindingsFiltersValue,
-  search = ""
+  search = "",
+  analysisExclusions: AnalysisExclusions = EMPTY_ANALYSIS_EXCLUSIONS
 ) {
   let collection
 
@@ -44,6 +50,7 @@ export function buildFilteredCollection(
   return collection.filter(
     (record) =>
       matchesFindingsFilters(record, filters) &&
+      matchesAnalysisExclusions(record, analysisExclusions) &&
       matchesTextSearch(record, search)
   )
 }

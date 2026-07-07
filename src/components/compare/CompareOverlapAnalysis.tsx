@@ -87,19 +87,6 @@ export function CompareOverlapAnalysis({
                 both <span className="text-mono">{pair.cves[0]}</span> &{" "}
                 <span className="text-mono">{pair.cves[1]}</span>
               </p>
-              <div className="text-caption flex flex-wrap gap-[var(--space-xs)] text-ink-subtle">
-                {pair.images.map((image, index) => (
-                  <span
-                    key={image}
-                    className="inline-flex items-center gap-[var(--space-xs)]"
-                  >
-                    {index > 0 ? (
-                      <span className="text-ink-subtle">·</span>
-                    ) : null}
-                    <span className="text-mono text-ink">{image}</span>
-                  </span>
-                ))}
-              </div>
             </OverlapRow>
           ))}
 
@@ -108,7 +95,10 @@ export function CompareOverlapAnalysis({
               icon={
                 <Globe aria-hidden className="size-[15px] text-ink-subtle" />
               }
-              showDivider
+              showDivider={
+                overlap.commonPackages.length > 0 ||
+                overlap.pairImageOverlaps.length > 0
+              }
             >
               <p className="text-body-sm text-ink">
                 <span className="text-mono">{overlap.isolated.cve}</span> shares{" "}

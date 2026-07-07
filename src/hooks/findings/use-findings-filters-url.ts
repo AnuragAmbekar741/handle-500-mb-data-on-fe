@@ -2,6 +2,7 @@ import { useCallback } from "react"
 import { useSearchParams } from "react-router-dom"
 
 import {
+  parseAnalysisExclusionsFromSearchParams,
   parseFindingsFiltersFromSearchParams,
   parseFindingsSearchFromSearchParams,
   serializeFindingsUrlState,
@@ -18,9 +19,14 @@ export function useFindingsFiltersUrl(): [
   const setFilters = useCallback(
     (next: FindingsFiltersValue) => {
       const search = parseFindingsSearchFromSearchParams(searchParams)
-      setSearchParams(serializeFindingsUrlState(next, search), {
-        replace: true,
-      })
+      const analysisExclusions =
+        parseAnalysisExclusionsFromSearchParams(searchParams)
+      setSearchParams(
+        serializeFindingsUrlState(next, search, analysisExclusions),
+        {
+          replace: true,
+        }
+      )
     },
     [searchParams, setSearchParams]
   )
