@@ -65,13 +65,24 @@ export const findingsTableColumns = [
       </span>
     ),
   }),
-  columnHelper.accessor("imageName", {
-    header: "Image",
-    cell: ({ getValue }) => (
-      <span className="text-body-sm block truncate text-ink-muted">
-        {getValue()}
-      </span>
-    ),
+  columnHelper.display({
+    id: "exposed",
+    header: "Exposed",
+    cell: ({ row }) => {
+      const exposed = row.original.exposed ?? false
+      return (
+        <Badge
+          variant="outline"
+          className={
+            exposed
+              ? "border-severity-high/30 bg-severity-high/10 text-severity-high"
+              : "text-ink-subtle"
+          }
+        >
+          {exposed ? "Exposed" : "Internal"}
+        </Badge>
+      )
+    },
   }),
   columnHelper.accessor("fixDate", {
     header: "Fix",

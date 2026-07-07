@@ -22,6 +22,7 @@ const baseRecord: VulnerabilityRecord = {
   repoName: "repo-a",
   imageName: "image-a",
   imageVersion: "1.0.0",
+  exposed: false,
 }
 
 const fixtures: VulnerabilityRecord[] = [

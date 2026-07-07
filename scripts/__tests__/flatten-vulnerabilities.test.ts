@@ -102,9 +102,24 @@ describe("flatten-vulnerabilities", () => {
       "Has fix",
       "High severity",
     ])
+    expect(springWeb!.exposed).toBe(false)
     expect(springWeb).not.toHaveProperty("description")
     expect(springWeb!.published).toBe("2024-04-16T06:30:28.000Z")
     expect(springWeb!.fixDate).toBe("2024-04-30T23:31:20.000Z")
+  })
+
+  it("copies exposed from raw image", () => {
+    const data = loadFixture()
+    const firstImage = data.groups["1356-ci-cd"]!.repos.app_gonzfixi!.images["1.0.5"]!
+    firstImage.exposed = true
+
+    const records = flattenVulnerabilityRecords(data)
+    const exposedRecord = records.find(
+      (record) =>
+        record.cve === "CVE-2024-22262" && record.imageVersion === "1.0.5",
+    )
+
+    expect(exposedRecord?.exposed).toBe(true)
   })
 
   it("preserves kaiStatus values when present", () => {

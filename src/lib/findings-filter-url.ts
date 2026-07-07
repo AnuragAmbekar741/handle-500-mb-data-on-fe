@@ -5,9 +5,7 @@ import type {
   FixStatusFilter,
   KaiStatusFilter,
 } from "@/types/findings-filter"
-import {
-  EMPTY_ANALYSIS_EXCLUSIONS,
-} from "@/types/findings-filter"
+import { EMPTY_ANALYSIS_EXCLUSIONS } from "@/types/findings-filter"
 import type { Owner, Severity } from "@/types/vulnerability/vulnerability"
 
 const ARRAY_FILTER_PARAM_KEYS = [
@@ -38,9 +36,14 @@ const VALID_FIX_STATUS = new Set<FixStatusFilter>(["open", "fixed"])
 const VALID_OWNERS = new Set<Owner>(["system", "user"])
 
 const VALID_RISK_FACTORS = new Set([
-  "Has fix",
-  "High severity",
+  "Exploit exists - in the wild",
+  "Exploit exists - POC",
+  "Remote execution",
   "Attack vector: network",
+  "Package in use",
+  "Has fix",
+  "Recent vulnerability",
+  "High severity",
   "Attack complexity: low",
   "Remote code execution",
   "Privilege escalation",
@@ -206,7 +209,9 @@ export type FindingsUrlState = {
   analysisExclusions: AnalysisExclusions
 }
 
-export function parseFindingsUrlState(params: URLSearchParams): FindingsUrlState {
+export function parseFindingsUrlState(
+  params: URLSearchParams
+): FindingsUrlState {
   return {
     filters: parseFindingsFiltersFromSearchParams(params),
     search: parseFindingsSearchFromSearchParams(params),

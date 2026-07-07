@@ -5,7 +5,6 @@ import {
   CompareSectionHeader,
 } from "@/components/compare/CompareSection"
 import type { CompareModel } from "@/lib/compare/build-compare-model"
-import { cn } from "@/lib/cn"
 
 type CompareOverlapAnalysisProps = {
   model: CompareModel

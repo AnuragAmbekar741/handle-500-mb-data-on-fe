@@ -63,6 +63,8 @@ export default function FindingsPage() {
 
   const records = data?.records ?? []
   const totalRecords = data?.totalRecords ?? 0
+  const criticalRecordIds = data?.criticalRecordIds ?? []
+  const isApproximate = data?.isApproximate ?? false
   const isHydrating =
     hydrationStatus === "idle" || hydrationStatus === "hydrating"
   const hasActiveFilters = !isFiltersEmpty(filters)
@@ -85,9 +87,7 @@ export default function FindingsPage() {
     setPage(1)
   }
 
-  function handleAnalysisExclusionsChange(
-    next: typeof analysisExclusions
-  ) {
+  function handleAnalysisExclusionsChange(next: typeof analysisExclusions) {
     setAnalysisExclusions(next)
     setPage(1)
   }
@@ -148,6 +148,7 @@ export default function FindingsPage() {
             <FindingsTable
               className="min-h-0 flex-1"
               records={records}
+              criticalRecordIds={criticalRecordIds}
               isLoading={showTableLoading}
               isEmpty={showEmpty}
               emptyMessage={
@@ -179,6 +180,7 @@ export default function FindingsPage() {
             pageSize={PAGE_SIZE}
             totalRecords={totalRecords}
             isLoading={showTableLoading}
+            isApproximate={isApproximate}
             onPageChange={setPage}
           />
         </div>

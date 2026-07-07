@@ -1,6 +1,5 @@
-import {
-  buildFilteredCollection,
-} from "@/lib/db/helpers/build-filtered-collection"
+import { loadSortedFindingsForPage } from "@/lib/db/helpers/load-sorted-findings-page"
+import { buildFilteredCollection } from "@/lib/db/helpers/build-filtered-collection"
 import {
   hasActiveAnalysisExclusions,
   hasActiveFindingsFilters,
@@ -29,6 +28,9 @@ export type FindingsPageParams = FindingsQueryParams & {
 export type FindingsPageResult = {
   records: VulnerabilityRecord[]
   totalRecords: number
+  scoredCount: number
+  isApproximate: boolean
+  criticalRecordIds: string[]
 }
 
 export async function getFindingsCount(): Promise<number> {
@@ -63,36 +65,11 @@ export async function getFindingsPage({
   search = "",
   analysisExclusions = EMPTY_ANALYSIS_EXCLUSIONS,
 }: FindingsPageParams): Promise<FindingsPageResult> {
-  const offset = (page - 1) * pageSize
-
-  if (
-    !hasActiveFindingsFilters(filters) &&
-    !hasActiveSearchQuery(search) &&
-    !hasActiveAnalysisExclusions(analysisExclusions)
-  ) {
-    const [records, totalRecords] = await Promise.all([
-      db.findings
-        .orderBy("published")
-        .reverse()
-        .offset(offset)
-        .limit(pageSize)
-        .toArray(),
-      db.findings.count(),
-    ])
-
-    return { records, totalRecords }
-  }
-
-  const collection = buildFilteredCollection(
+  return loadSortedFindingsForPage({
+    page,
+    pageSize,
     filters,
     search,
-    analysisExclusions
-  )
-  const [sorted, totalRecords] = await Promise.all([
-    collection.sortBy("published"),
-    collection.count(),
-  ])
-  const records = sorted.reverse().slice(offset, offset + pageSize)
-
-  return { records, totalRecords }
+    analysisExclusions,
+  })
 }

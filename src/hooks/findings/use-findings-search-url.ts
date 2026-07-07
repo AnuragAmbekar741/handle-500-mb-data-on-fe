@@ -17,9 +17,12 @@ export function useFindingsSearchUrl(): [string, (next: string) => void] {
     (next: string) => {
       const analysisExclusions =
         parseAnalysisExclusionsFromSearchParams(searchParams)
-      setSearchParams(serializeFindingsUrlState(filters, next, analysisExclusions), {
-        replace: true,
-      })
+      setSearchParams(
+        serializeFindingsUrlState(filters, next, analysisExclusions),
+        {
+          replace: true,
+        }
+      )
     },
     [filters, searchParams, setSearchParams]
   )

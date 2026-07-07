@@ -23,6 +23,7 @@ const record: VulnerabilityRecord = {
   repoName: "repo-a",
   imageName: "registry.example.io/python-app",
   imageVersion: "1.0.0",
+  exposed: false,
 }
 
 describe("matches-text-search", () => {

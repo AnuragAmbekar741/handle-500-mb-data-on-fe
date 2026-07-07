@@ -93,7 +93,9 @@ describe("findings-filter-url", () => {
       riskFactors: ["Has fix", "High severity"],
     })
 
-    expect(params.toString()).toBe("severity=low&riskFactors=Has+fix%2CHigh+severity")
+    expect(params.toString()).toBe(
+      "severity=low&riskFactors=Has+fix%2CHigh+severity"
+    )
   })
 
   it("round-trips filters through parse and serialize", () => {
@@ -169,11 +171,10 @@ describe("findings-filter-url", () => {
   })
 
   it("serializes analysis exclusion params", () => {
-    const params = serializeFindingsUrlState(
-      EMPTY_FINDINGS_FILTERS,
-      "",
-      { excludeManual: true, excludeAi: false }
-    )
+    const params = serializeFindingsUrlState(EMPTY_FINDINGS_FILTERS, "", {
+      excludeManual: true,
+      excludeAi: false,
+    })
 
     expect(params.toString()).toBe("analysis=1")
   })
@@ -183,7 +184,7 @@ describe("findings-filter-url", () => {
       filters: {
         ...EMPTY_FINDINGS_FILTERS,
         severity: ["high"],
-      },
+      } satisfies FindingsFiltersValue,
       search: "python",
       analysisExclusions: {
         excludeManual: true,
@@ -225,5 +226,17 @@ describe("findings-filter-url", () => {
     expect(parseAnalysisExclusionsFromSearchParams(serialized)).toEqual(
       EMPTY_ANALYSIS_EXCLUSIONS
     )
+  })
+
+  it("parses scoring risk factor params", () => {
+    const params = new URLSearchParams(
+      "riskFactors=Exploit+exists+-+in+the+wild,Remote+execution,Recent+vulnerability"
+    )
+
+    expect(parseFindingsFiltersFromSearchParams(params).riskFactors).toEqual([
+      "Exploit exists - in the wild",
+      "Remote execution",
+      "Recent vulnerability",
+    ])
   })
 })

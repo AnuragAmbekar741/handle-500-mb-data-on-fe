@@ -24,6 +24,7 @@ const baseRecord: VulnerabilityRecord = {
   repoName: "repo-a",
   imageName: "image-a",
   imageVersion: "1.0.0",
+  exposed: false,
 }
 
 const fixtures: VulnerabilityRecord[] = [
@@ -80,7 +81,13 @@ describe("getFindingsPage", () => {
   it("returns empty page when no records exist", async () => {
     const result = await getFindingsPage({ page: 1, pageSize: 10 })
 
-    expect(result).toEqual({ records: [], totalRecords: 0 })
+    expect(result).toEqual({
+      records: [],
+      totalRecords: 0,
+      scoredCount: 0,
+      isApproximate: false,
+      criticalRecordIds: [],
+    })
   })
 
   it("returns newest-first records on page 1 without filters", async () => {
@@ -270,9 +277,9 @@ describe("getFindingsPage", () => {
     })
 
     expect(result.totalRecords).toBe(4)
-    expect(result.records.every((record) => record.packageName === "pkg-a")).toBe(
-      true
-    )
+    expect(
+      result.records.every((record) => record.packageName === "pkg-a")
+    ).toBe(true)
   })
 
   it("filters by published calendar year", async () => {
@@ -442,5 +449,35 @@ describe("getFindingsPage", () => {
     })
 
     expect(count).toBe(1)
+  })
+
+  it("returns critical findings before non-critical on page 1", async () => {
+    await db.findings.bulkAdd([
+      {
+        ...baseRecord,
+        id: "newest-normal",
+        severity: "low",
+        cvss: 2,
+        riskFactors: [],
+        published: "2024-12-31T23:59:59.000Z",
+      },
+      {
+        ...baseRecord,
+        id: "critical-top",
+        severity: "critical",
+        cvss: 9.8,
+        riskFactors: ["Exploit exists - in the wild", "Remote execution"],
+        exposed: true,
+        published: "2024-01-01T00:00:00.000Z",
+      },
+    ])
+
+    const result = await getFindingsPage({ page: 1, pageSize: 2 })
+
+    expect(result.records.map((record) => record.id)).toEqual([
+      "critical-top",
+      "newest-normal",
+    ])
+    expect(result.criticalRecordIds).toEqual(["critical-top"])
   })
 })
