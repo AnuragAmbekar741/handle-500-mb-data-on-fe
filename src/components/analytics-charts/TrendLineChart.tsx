@@ -9,7 +9,7 @@ import {
   YAxis,
 } from "recharts"
 
-import { aggregateTrendByYear } from "@/components/analytics-charts/helpers/aggregate-trend-by-year"
+import { buildFilteredTrend } from "@/components/analytics-charts/helpers/build-filtered-trend"
 import {
   CHART_AXIS_TICK_STYLE,
   CHART_TOOLTIP_STYLE,
@@ -21,6 +21,7 @@ import type { TrendMonth } from "@/types/analytics/analytics"
 
 type TrendLineChartProps = {
   trendByMonth?: TrendMonth[]
+  publishedYear?: number | null
   isLoading?: boolean
   isError?: boolean
   className?: string
@@ -31,32 +32,29 @@ const cardClasses =
 
 export const TrendLineChart = memo(function TrendLineChart({
   trendByMonth,
+  publishedYear = null,
   isLoading = false,
   isError = false,
   className,
 }: TrendLineChartProps) {
-  const yearlyTrend = useMemo(
-    () => aggregateTrendByYear(trendByMonth ?? []),
-    [trendByMonth]
+  const data = useMemo(
+    () => buildFilteredTrend(trendByMonth ?? [], publishedYear),
+    [trendByMonth, publishedYear],
   )
-
-  const data = useMemo(() => yearlyTrend, [yearlyTrend])
-
-  // const yearRangeCaption = useMemo(() => {
-  //   if (yearlyTrend.length === 0) return undefined
-  //   const first = yearlyTrend[0].year
-  //   const last = yearlyTrend.at(-1)!.year
-  //   return first === last ? first : `${first}–${last}`
-  // }, [yearlyTrend])
 
   const peakSummary = useMemo(() => {
     if (data.length === 0) return undefined
 
     const peak = data.reduce((max, point) =>
-      point.total > max.total ? point : max
+      point.total > max.total ? point : max,
     )
-    return `Findings by publish year. Peak ${peak.year} with ${peak.total.toLocaleString("en-US")} findings.`
-  }, [data])
+
+    if (publishedYear !== null) {
+      return `Findings by publish month in ${publishedYear}. Peak ${peak.label} with ${peak.total.toLocaleString("en-US")} findings.`
+    }
+
+    return `Findings by publish year. Peak ${peak.label} with ${peak.total.toLocaleString("en-US")} findings.`
+  }, [data, publishedYear])
 
   if (isLoading) {
     return (
@@ -86,9 +84,6 @@ export const TrendLineChart = memo(function TrendLineChart({
     <div className={cn(cardClasses, className)}>
       <div className="flex items-center gap-2 gap-[var(--space-xxs)]">
         <p className="text-body-sm text-mute">Vulnerability Trend</p>
-        {/* <p className="text-caption text-ink-subtle">
-          By publish year{yearRangeCaption ? ` · ${yearRangeCaption}` : ""}
-        </p> */}
       </div>
       <div className="min-h-[240px] flex-1" role="img" aria-label={peakSummary}>
         <ResponsiveContainer width="100%" height="100%">
@@ -102,7 +97,7 @@ export const TrendLineChart = memo(function TrendLineChart({
               vertical={false}
             />
             <XAxis
-              dataKey="year"
+              dataKey="label"
               tick={CHART_AXIS_TICK_STYLE}
               axisLine={{ stroke: "var(--color-hairline)" }}
               tickLine={false}

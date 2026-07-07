@@ -31,7 +31,11 @@ export function ExportPdfButton({
     <Button
       type="button"
       variant="outline"
-      className={cn("w-fit", className)}
+      size="sm"
+      className={cn(
+        "h-[34px] w-fit gap-[var(--space-xs)] border-hairline bg-surface-2 px-[13px] text-[13px] font-medium",
+        className,
+      )}
       data-export-hide
       disabled={disabled || isExporting}
       onClick={() => exportPdf(exportRootRef)}

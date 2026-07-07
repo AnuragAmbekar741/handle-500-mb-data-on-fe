@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url"
 
 import type {
   AnalyticsCharts,
+  AnalyticsChartsByYearEntry,
   AnalyticsResponse,
   KpiScope,
   SeverityCounts,
@@ -87,14 +88,22 @@ function createMutableCharts(): MutableCharts {
   }
 }
 
-function addSeverityFromMetadata(
+function addSeverityFromVulnerability(
   severity: SeverityCounts,
-  metadata: ImageMetadata,
+  vulnerability: Vulnerability,
 ) {
-  severity.critical += metadata.criticalVulns ?? 0
-  severity.high += metadata.highVulns ?? 0
-  severity.medium += metadata.mediumVulns ?? 0
-  severity.low += metadata.lowVulns ?? 0
+  const level = vulnerability.severity?.toLowerCase()
+  if (level === "critical") {
+    severity.critical += 1
+  } else if (level === "high") {
+    severity.high += 1
+  } else if (level === "medium") {
+    severity.medium += 1
+  } else if (level === "low") {
+    severity.low += 1
+  } else {
+    throw new Error(`Invalid severity: ${vulnerability.severity ?? "(missing)"}`)
+  }
 }
 
 function addChartFinding(charts: MutableCharts, vulnerability: Vulnerability) {
@@ -130,6 +139,15 @@ function fillTrendGaps(trendByMonth: Map<string, number>) {
   }
 
   return result
+}
+
+function finalizeYearCharts(charts: MutableCharts): AnalyticsChartsByYearEntry {
+  return {
+    severity: { ...charts.severity },
+    riskFactors: [...charts.riskFactors.entries()]
+      .map(([factor, count]) => ({ factor, count }))
+      .sort((a, b) => b.count - a.count),
+  }
 }
 
 function finalizeCharts(
@@ -345,8 +363,33 @@ function validateCharts(charts: AnalyticsCharts, allTime: KpiScope) {
   assert(trendByMonth.length > 0, "charts.trendByMonth must not be empty")
 }
 
+function validateYearCharts(
+  entry: AnalyticsChartsByYearEntry,
+  scope: KpiScope,
+  label: string,
+) {
+  const { severity } = entry
+  const totalFindings = scope.variants.all.totalFindings
+
+  const severitySum =
+    severity.critical + severity.high + severity.medium + severity.low
+  assert(
+    severitySum === totalFindings,
+    `${label}.severity sum must equal variants.all.totalFindings (got ${severitySum} vs ${totalFindings})`,
+  )
+
+  assert(
+    severity.critical === scope.variants.all.criticalFindings,
+    `${label}.severity.critical must match variants.all.criticalFindings`,
+  )
+  assert(
+    severity.high === scope.variants.all.highFindings,
+    `${label}.severity.high must match variants.all.highFindings`,
+  )
+}
+
 function validateAnalytics(data: AnalyticsResponse) {
-  const { inventory, kpis, charts } = data
+  const { inventory, kpis, charts, chartsByYear } = data
 
   assertNonNegative(inventory.groups, "inventory.groups")
   assertNonNegative(inventory.repos, "inventory.repos")
@@ -368,6 +411,7 @@ function validateAnalytics(data: AnalyticsResponse) {
       scope.variants.all.totalFindings <= kpis.allTime.variants.all.totalFindings,
       `kpis.byYear.${year}: year total must be <= allTime total`,
     )
+    validateYearCharts(chartsByYear[year], scope, `chartsByYear.${year}`)
   }
 }
 
@@ -380,6 +424,7 @@ const kaiData = JSON.parse(readFileSync(inputPath, "utf8")) as KaiData
 const allTime = createMutableScope()
 const byYear = new Map<string, MutableScope>()
 const charts = createMutableCharts()
+const chartsByYear = new Map<string, MutableCharts>()
 
 let images = 0
 let imagesWithVulns = 0
@@ -390,9 +435,6 @@ for (const group of Object.values(kaiData.groups)) {
     for (const image of Object.values(repo.images)) {
       images += 1
 
-      const metadata = image.metadata ?? {}
-      addSeverityFromMetadata(charts.severity, metadata)
-
       const vulnerabilities = image.vulnerabilities ?? []
       if (vulnerabilities.length === 0) {
         cleanImages += 1
@@ -401,6 +443,7 @@ for (const group of Object.values(kaiData.groups)) {
       }
 
       for (const vulnerability of vulnerabilities) {
+        addSeverityFromVulnerability(charts.severity, vulnerability)
         addChartFinding(charts, vulnerability)
 
         const year = vulnerability.published?.slice(0, 4)
@@ -413,6 +456,14 @@ for (const group of Object.values(kaiData.groups)) {
             byYear.set(year, yearScope)
           }
           scopes.push(yearScope)
+
+          let yearCharts = chartsByYear.get(year)
+          if (!yearCharts) {
+            yearCharts = createMutableCharts()
+            chartsByYear.set(year, yearCharts)
+          }
+          addSeverityFromVulnerability(yearCharts.severity, vulnerability)
+          addChartFinding(yearCharts, vulnerability)
         }
 
         processFinding(scopes, vulnerability)
@@ -442,6 +493,12 @@ const analytics: AnalyticsResponse = {
     ),
   },
   charts: finalizeCharts(charts, allTime),
+  chartsByYear: Object.fromEntries(
+    sortedYears.map((year) => [
+      year,
+      finalizeYearCharts(chartsByYear.get(year)!),
+    ]),
+  ),
 }
 
 validateAnalytics(analytics)
@@ -458,3 +515,4 @@ console.log("Charts severity:", analytics.charts.severity)
 console.log("Charts risk factors:", analytics.charts.riskFactors.length)
 console.log("Charts trend months:", analytics.charts.trendByMonth.length)
 console.log("Charts triage:", analytics.charts.triage)
+console.log("Charts by year:", Object.keys(analytics.chartsByYear).length)

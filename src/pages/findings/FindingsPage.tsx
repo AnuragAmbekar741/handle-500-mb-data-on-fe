@@ -2,6 +2,7 @@ import { useState } from "react"
 
 import { Filter } from "@/components/filter/Filter"
 import { isFiltersEmpty } from "@/components/filter/helpers/filter-count"
+import { AppToolbar } from "@/components/app-toolbar/AppToolbar"
 import { FindingsHydrationStatus } from "@/components/findings-hydration-status/FindingsHydrationStatus"
 import { FindingsSearch } from "@/components/findings-search/FindingsSearch"
 import { FindingsTable } from "@/components/findings-table/FindingsTable"
@@ -90,26 +91,24 @@ export default function FindingsPage() {
       ) : (
         <div className="flex min-h-0 flex-1 flex-col bg-canvas">
           <div className="flex min-h-0 flex-1 flex-col">
-            <div className="flex shrink-0 items-center justify-between border-b border-border px-3 py-2">
-              <div className="flex items-center gap-[var(--space-sm)]">
-                <Filter
-                  value={filters}
-                  onChange={handleFiltersChange}
-                  disabled={isHydrating}
-                />
-                <FindingsSearch
-                  value={search}
-                  onChange={handleSearchChange}
-                  disabled={isHydrating}
-                />
-              </div>
+            <AppToolbar>
+              <Filter
+                value={filters}
+                onChange={handleFiltersChange}
+                disabled={isHydrating}
+              />
+              <FindingsSearch
+                value={search}
+                onChange={handleSearchChange}
+                disabled={isHydrating}
+              />
               <FindingsHydrationStatus
                 status={hydrationStatus}
                 recordsLoaded={recordsLoaded}
                 errorMessage={errorMessage}
                 onRetry={retry}
               />
-            </div>
+            </AppToolbar>
             <FindingsTable
               className="min-h-0 flex-1"
               records={records}

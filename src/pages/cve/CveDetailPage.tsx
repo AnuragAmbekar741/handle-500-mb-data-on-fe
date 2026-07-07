@@ -7,6 +7,7 @@ import { CveDetailHeader } from "@/components/cve-detail/CveDetailHeader"
 import { CveDetailMetrics } from "@/components/cve-detail/CveDetailMetrics"
 import { CveDetailRiskFactors } from "@/components/cve-detail/CveDetailRiskFactors"
 import { CveDetailTriage } from "@/components/cve-detail/CveDetailTriage"
+import { AppToolbar } from "@/components/app-toolbar/AppToolbar"
 import { ExportPdfButton } from "@/components/export-pdf/ExportPdfButton"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -71,35 +72,37 @@ export default function CveDetailPage() {
   }
 
   return (
-    <PageLayout>
-      <div className="mx-auto flex max-w-[1080px] flex-col gap-[var(--space-md)]">
-        <div className="flex justify-end">
+    <PageLayout className="overflow-hidden p-0">
+      <div className="flex min-h-0 flex-1 flex-col">
+        <AppToolbar>
           <ExportPdfButton
             exportRootRef={exportRef}
             filename={`${cveId}.pdf`}
             disabled={isLoading || isError || !data}
           />
-        </div>
+        </AppToolbar>
 
-        <div
-          ref={exportRef}
-          data-export-root
-          className="flex flex-col gap-[var(--space-md)]"
-        >
-          <CveDetailHeader summary={data} />
-          <CveDetailDescription description={data.description} />
-          <CveDetailMetrics summary={data} />
-          <div className="grid gap-[var(--space-md)] lg:grid-cols-[1.35fr_1fr]">
-            <CveDetailRiskFactors riskFactors={data.riskFactors} />
-            <CveDetailTriage
-              breakdown={data.kaiStatusBreakdown}
-              findingCount={data.findingCount}
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-[var(--space-lg)]">
+          <div
+            ref={exportRef}
+            data-export-root
+            className="mx-auto flex w-full max-w-[1080px] flex-col gap-[var(--space-md)]"
+          >
+            <CveDetailHeader summary={data} />
+            <CveDetailDescription description={data.description} />
+            <CveDetailMetrics summary={data} />
+            <div className="grid gap-[var(--space-md)] lg:grid-cols-[1.35fr_1fr]">
+              <CveDetailRiskFactors riskFactors={data.riskFactors} />
+              <CveDetailTriage
+                breakdown={data.kaiStatusBreakdown}
+                findingCount={data.findingCount}
+              />
+            </div>
+            <CveDetailAffectedImages
+              summary={data}
+              images={data.affectedImages}
             />
           </div>
-          <CveDetailAffectedImages
-            summary={data}
-            images={data.affectedImages}
-          />
         </div>
       </div>
     </PageLayout>

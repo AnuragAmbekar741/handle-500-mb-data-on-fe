@@ -59,6 +59,11 @@ export type AnalyticsCharts = {
   triage: TriageBreakdown
 }
 
+export type AnalyticsChartsByYearEntry = {
+  severity: SeverityCounts
+  riskFactors: RiskFactorCount[]
+}
+
 export type AnalyticsResponse = {
   generatedAt: string
   inventory: AnalyticsInventory
@@ -67,6 +72,7 @@ export type AnalyticsResponse = {
     byYear: Record<string, KpiScope>
   }
   charts: AnalyticsCharts
+  chartsByYear: Record<string, AnalyticsChartsByYearEntry>
 }
 
 export type AnalyticsDateFilter = "all" | string
