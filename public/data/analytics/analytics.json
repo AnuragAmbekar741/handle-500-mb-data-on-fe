@@ -1,0 +1,1643 @@
+{
+  "generatedAt": "2026-07-07T06:58:56.909Z",
+  "inventory": {
+    "groups": 45,
+    "repos": 740,
+    "images": 1030,
+    "imagesWithVulns": 1025,
+    "cleanImages": 5
+  },
+  "kpis": {
+    "allTime": {
+      "shared": {
+        "manualNoRiskFindings": 17046,
+        "aiNoRiskFindings": 11959,
+        "activeFindings": 207651
+      },
+      "variants": {
+        "all": {
+          "totalFindings": 236656,
+          "uniqueCves": 2713,
+          "criticalFindings": 1773,
+          "highFindings": 45841,
+          "criticalHighFindings": 47614
+        },
+        "afterManualAnalysis": {
+          "totalFindings": 219610,
+          "uniqueCves": 2565,
+          "criticalFindings": 1417,
+          "highFindings": 42295,
+          "criticalHighFindings": 43712
+        },
+        "afterAiAnalysis": {
+          "totalFindings": 224697,
+          "uniqueCves": 2702,
+          "criticalFindings": 1771,
+          "highFindings": 44007,
+          "criticalHighFindings": 45778
+        },
+        "afterBoth": {
+          "totalFindings": 207651,
+          "uniqueCves": 2552,
+          "criticalFindings": 1415,
+          "highFindings": 40461,
+          "criticalHighFindings": 41876
+        }
+      }
+    },
+    "byYear": {
+      "2015": {
+        "shared": {
+          "manualNoRiskFindings": 58,
+          "aiNoRiskFindings": 659,
+          "activeFindings": 935
+        },
+        "variants": {
+          "all": {
+            "totalFindings": 1652,
+            "uniqueCves": 36,
+            "criticalFindings": 24,
+            "highFindings": 607,
+            "criticalHighFindings": 631
+          },
+          "afterManualAnalysis": {
+            "totalFindings": 1594,
+            "uniqueCves": 34,
+            "criticalFindings": 21,
+            "highFindings": 606,
+            "criticalHighFindings": 627
+          },
+          "afterAiAnalysis": {
+            "totalFindings": 993,
+            "uniqueCves": 36,
+            "criticalFindings": 24,
+            "highFindings": 65,
+            "criticalHighFindings": 89
+          },
+          "afterBoth": {
+            "totalFindings": 935,
+            "uniqueCves": 34,
+            "criticalFindings": 21,
+            "highFindings": 64,
+            "criticalHighFindings": 85
+          }
+        }
+      },
+      "2016": {
+        "shared": {
+          "manualNoRiskFindings": 105,
+          "aiNoRiskFindings": 1106,
+          "activeFindings": 1888
+        },
+        "variants": {
+          "all": {
+            "totalFindings": 3099,
+            "uniqueCves": 75,
+            "criticalFindings": 2,
+            "highFindings": 368,
+            "criticalHighFindings": 370
+          },
+          "afterManualAnalysis": {
+            "totalFindings": 2994,
+            "uniqueCves": 75,
+            "criticalFindings": 2,
+            "highFindings": 355,
+            "criticalHighFindings": 357
+          },
+          "afterAiAnalysis": {
+            "totalFindings": 1993,
+            "uniqueCves": 75,
+            "criticalFindings": 1,
+            "highFindings": 366,
+            "criticalHighFindings": 367
+          },
+          "afterBoth": {
+            "totalFindings": 1888,
+            "uniqueCves": 75,
+            "criticalFindings": 1,
+            "highFindings": 353,
+            "criticalHighFindings": 354
+          }
+        }
+      },
+      "2017": {
+        "shared": {
+          "manualNoRiskFindings": 34,
+          "aiNoRiskFindings": 638,
+          "activeFindings": 5455
+        },
+        "variants": {
+          "all": {
+            "totalFindings": 6127,
+            "uniqueCves": 130,
+            "criticalFindings": 6,
+            "highFindings": 58,
+            "criticalHighFindings": 64
+          },
+          "afterManualAnalysis": {
+            "totalFindings": 6093,
+            "uniqueCves": 127,
+            "criticalFindings": 6,
+            "highFindings": 55,
+            "criticalHighFindings": 61
+          },
+          "afterAiAnalysis": {
+            "totalFindings": 5489,
+            "uniqueCves": 130,
+            "criticalFindings": 6,
+            "highFindings": 57,
+            "criticalHighFindings": 63
+          },
+          "afterBoth": {
+            "totalFindings": 5455,
+            "uniqueCves": 127,
+            "criticalFindings": 6,
+            "highFindings": 54,
+            "criticalHighFindings": 60
+          }
+        }
+      },
+      "2018": {
+        "shared": {
+          "manualNoRiskFindings": 85,
+          "aiNoRiskFindings": 446,
+          "activeFindings": 8993
+        },
+        "variants": {
+          "all": {
+            "totalFindings": 9524,
+            "uniqueCves": 217,
+            "criticalFindings": 21,
+            "highFindings": 334,
+            "criticalHighFindings": 355
+          },
+          "afterManualAnalysis": {
+            "totalFindings": 9439,
+            "uniqueCves": 217,
+            "criticalFindings": 21,
+            "highFindings": 325,
+            "criticalHighFindings": 346
+          },
+          "afterAiAnalysis": {
+            "totalFindings": 9078,
+            "uniqueCves": 217,
+            "criticalFindings": 20,
+            "highFindings": 334,
+            "criticalHighFindings": 354
+          },
+          "afterBoth": {
+            "totalFindings": 8993,
+            "uniqueCves": 217,
+            "criticalFindings": 20,
+            "highFindings": 325,
+            "criticalHighFindings": 345
+          }
+        }
+      },
+      "2019": {
+        "shared": {
+          "manualNoRiskFindings": 903,
+          "aiNoRiskFindings": 2235,
+          "activeFindings": 19894
+        },
+        "variants": {
+          "all": {
+            "totalFindings": 23032,
+            "uniqueCves": 260,
+            "criticalFindings": 373,
+            "highFindings": 1952,
+            "criticalHighFindings": 2325
+          },
+          "afterManualAnalysis": {
+            "totalFindings": 22129,
+            "uniqueCves": 242,
+            "criticalFindings": 321,
+            "highFindings": 1839,
+            "criticalHighFindings": 2160
+          },
+          "afterAiAnalysis": {
+            "totalFindings": 20797,
+            "uniqueCves": 260,
+            "criticalFindings": 373,
+            "highFindings": 1854,
+            "criticalHighFindings": 2227
+          },
+          "afterBoth": {
+            "totalFindings": 19894,
+            "uniqueCves": 242,
+            "criticalFindings": 321,
+            "highFindings": 1741,
+            "criticalHighFindings": 2062
+          }
+        }
+      },
+      "2020": {
+        "shared": {
+          "manualNoRiskFindings": 1354,
+          "aiNoRiskFindings": 3666,
+          "activeFindings": 32616
+        },
+        "variants": {
+          "all": {
+            "totalFindings": 37636,
+            "uniqueCves": 268,
+            "criticalFindings": 87,
+            "highFindings": 7627,
+            "criticalHighFindings": 7714
+          },
+          "afterManualAnalysis": {
+            "totalFindings": 36282,
+            "uniqueCves": 247,
+            "criticalFindings": 54,
+            "highFindings": 7252,
+            "criticalHighFindings": 7306
+          },
+          "afterAiAnalysis": {
+            "totalFindings": 33970,
+            "uniqueCves": 265,
+            "criticalFindings": 87,
+            "highFindings": 7398,
+            "criticalHighFindings": 7485
+          },
+          "afterBoth": {
+            "totalFindings": 32616,
+            "uniqueCves": 244,
+            "criticalFindings": 54,
+            "highFindings": 7023,
+            "criticalHighFindings": 7077
+          }
+        }
+      },
+      "2021": {
+        "shared": {
+          "manualNoRiskFindings": 1140,
+          "aiNoRiskFindings": 367,
+          "activeFindings": 23055
+        },
+        "variants": {
+          "all": {
+            "totalFindings": 24562,
+            "uniqueCves": 298,
+            "criticalFindings": 598,
+            "highFindings": 4640,
+            "criticalHighFindings": 5238
+          },
+          "afterManualAnalysis": {
+            "totalFindings": 23422,
+            "uniqueCves": 270,
+            "criticalFindings": 533,
+            "highFindings": 4261,
+            "criticalHighFindings": 4794
+          },
+          "afterAiAnalysis": {
+            "totalFindings": 24195,
+            "uniqueCves": 293,
+            "criticalFindings": 598,
+            "highFindings": 4637,
+            "criticalHighFindings": 5235
+          },
+          "afterBoth": {
+            "totalFindings": 23055,
+            "uniqueCves": 263,
+            "criticalFindings": 533,
+            "highFindings": 4258,
+            "criticalHighFindings": 4791
+          }
+        }
+      },
+      "2022": {
+        "shared": {
+          "manualNoRiskFindings": 5414,
+          "aiNoRiskFindings": 468,
+          "activeFindings": 33235
+        },
+        "variants": {
+          "all": {
+            "totalFindings": 39117,
+            "uniqueCves": 468,
+            "criticalFindings": 497,
+            "highFindings": 9903,
+            "criticalHighFindings": 10400
+          },
+          "afterManualAnalysis": {
+            "totalFindings": 33703,
+            "uniqueCves": 446,
+            "criticalFindings": 377,
+            "highFindings": 8799,
+            "criticalHighFindings": 9176
+          },
+          "afterAiAnalysis": {
+            "totalFindings": 38649,
+            "uniqueCves": 468,
+            "criticalFindings": 497,
+            "highFindings": 9900,
+            "criticalHighFindings": 10397
+          },
+          "afterBoth": {
+            "totalFindings": 33235,
+            "uniqueCves": 446,
+            "criticalFindings": 377,
+            "highFindings": 8796,
+            "criticalHighFindings": 9173
+          }
+        }
+      },
+      "2023": {
+        "shared": {
+          "manualNoRiskFindings": 4283,
+          "aiNoRiskFindings": 838,
+          "activeFindings": 37266
+        },
+        "variants": {
+          "all": {
+            "totalFindings": 42387,
+            "uniqueCves": 466,
+            "criticalFindings": 106,
+            "highFindings": 8172,
+            "criticalHighFindings": 8278
+          },
+          "afterManualAnalysis": {
+            "totalFindings": 38104,
+            "uniqueCves": 440,
+            "criticalFindings": 56,
+            "highFindings": 7326,
+            "criticalHighFindings": 7382
+          },
+          "afterAiAnalysis": {
+            "totalFindings": 41549,
+            "uniqueCves": 463,
+            "criticalFindings": 106,
+            "highFindings": 7640,
+            "criticalHighFindings": 7746
+          },
+          "afterBoth": {
+            "totalFindings": 37266,
+            "uniqueCves": 437,
+            "criticalFindings": 56,
+            "highFindings": 6794,
+            "criticalHighFindings": 6850
+          }
+        }
+      },
+      "2024": {
+        "shared": {
+          "manualNoRiskFindings": 3344,
+          "aiNoRiskFindings": 1536,
+          "activeFindings": 39169
+        },
+        "variants": {
+          "all": {
+            "totalFindings": 44049,
+            "uniqueCves": 456,
+            "criticalFindings": 57,
+            "highFindings": 10817,
+            "criticalHighFindings": 10874
+          },
+          "afterManualAnalysis": {
+            "totalFindings": 40705,
+            "uniqueCves": 430,
+            "criticalFindings": 26,
+            "highFindings": 10193,
+            "criticalHighFindings": 10219
+          },
+          "afterAiAnalysis": {
+            "totalFindings": 42513,
+            "uniqueCves": 456,
+            "criticalFindings": 57,
+            "highFindings": 10393,
+            "criticalHighFindings": 10450
+          },
+          "afterBoth": {
+            "totalFindings": 39169,
+            "uniqueCves": 430,
+            "criticalFindings": 26,
+            "highFindings": 9769,
+            "criticalHighFindings": 9795
+          }
+        }
+      },
+      "2025": {
+        "shared": {
+          "manualNoRiskFindings": 326,
+          "aiNoRiskFindings": 0,
+          "activeFindings": 5145
+        },
+        "variants": {
+          "all": {
+            "totalFindings": 5471,
+            "uniqueCves": 39,
+            "criticalFindings": 2,
+            "highFindings": 1363,
+            "criticalHighFindings": 1365
+          },
+          "afterManualAnalysis": {
+            "totalFindings": 5145,
+            "uniqueCves": 37,
+            "criticalFindings": 0,
+            "highFindings": 1284,
+            "criticalHighFindings": 1284
+          },
+          "afterAiAnalysis": {
+            "totalFindings": 5471,
+            "uniqueCves": 39,
+            "criticalFindings": 2,
+            "highFindings": 1363,
+            "criticalHighFindings": 1365
+          },
+          "afterBoth": {
+            "totalFindings": 5145,
+            "uniqueCves": 37,
+            "criticalFindings": 0,
+            "highFindings": 1284,
+            "criticalHighFindings": 1284
+          }
+        }
+      }
+    }
+  },
+  "charts": {
+    "severity": {
+      "critical": 1773,
+      "high": 45841,
+      "medium": 127993,
+      "low": 61049
+    },
+    "riskFactors": [
+      {
+        "factor": "Has fix",
+        "count": 193926
+      },
+      {
+        "factor": "Attack vector: network",
+        "count": 175691
+      },
+      {
+        "factor": "Attack complexity: low",
+        "count": 144929
+      },
+      {
+        "factor": "Medium severity",
+        "count": 127993
+      },
+      {
+        "factor": "DoS - High",
+        "count": 99666
+      },
+      {
+        "factor": "High severity",
+        "count": 45841
+      },
+      {
+        "factor": "DoS - Low",
+        "count": 45071
+      },
+      {
+        "factor": "Package in use",
+        "count": 28859
+      },
+      {
+        "factor": "Recent vulnerability",
+        "count": 22281
+      },
+      {
+        "factor": "Remote execution",
+        "count": 13325
+      },
+      {
+        "factor": "Exploit exists - POC",
+        "count": 11544
+      },
+      {
+        "factor": "Exploit exists - in the wild",
+        "count": 2668
+      },
+      {
+        "factor": "Critical severity",
+        "count": 1773
+      }
+    ],
+    "trendByMonth": [
+      {
+        "month": "2015-01",
+        "total": 60
+      },
+      {
+        "month": "2015-02",
+        "total": 0
+      },
+      {
+        "month": "2015-03",
+        "total": 246
+      },
+      {
+        "month": "2015-04",
+        "total": 6
+      },
+      {
+        "month": "2015-05",
+        "total": 279
+      },
+      {
+        "month": "2015-06",
+        "total": 1
+      },
+      {
+        "month": "2015-07",
+        "total": 622
+      },
+      {
+        "month": "2015-08",
+        "total": 3
+      },
+      {
+        "month": "2015-09",
+        "total": 0
+      },
+      {
+        "month": "2015-10",
+        "total": 2
+      },
+      {
+        "month": "2015-11",
+        "total": 239
+      },
+      {
+        "month": "2015-12",
+        "total": 194
+      },
+      {
+        "month": "2016-01",
+        "total": 8
+      },
+      {
+        "month": "2016-02",
+        "total": 10
+      },
+      {
+        "month": "2016-03",
+        "total": 210
+      },
+      {
+        "month": "2016-04",
+        "total": 14
+      },
+      {
+        "month": "2016-05",
+        "total": 982
+      },
+      {
+        "month": "2016-06",
+        "total": 685
+      },
+      {
+        "month": "2016-07",
+        "total": 278
+      },
+      {
+        "month": "2016-08",
+        "total": 281
+      },
+      {
+        "month": "2016-09",
+        "total": 34
+      },
+      {
+        "month": "2016-10",
+        "total": 38
+      },
+      {
+        "month": "2016-11",
+        "total": 559
+      },
+      {
+        "month": "2016-12",
+        "total": 0
+      },
+      {
+        "month": "2017-01",
+        "total": 19
+      },
+      {
+        "month": "2017-02",
+        "total": 12
+      },
+      {
+        "month": "2017-03",
+        "total": 3037
+      },
+      {
+        "month": "2017-04",
+        "total": 92
+      },
+      {
+        "month": "2017-05",
+        "total": 293
+      },
+      {
+        "month": "2017-06",
+        "total": 45
+      },
+      {
+        "month": "2017-07",
+        "total": 597
+      },
+      {
+        "month": "2017-08",
+        "total": 1146
+      },
+      {
+        "month": "2017-09",
+        "total": 597
+      },
+      {
+        "month": "2017-10",
+        "total": 101
+      },
+      {
+        "month": "2017-11",
+        "total": 47
+      },
+      {
+        "month": "2017-12",
+        "total": 141
+      },
+      {
+        "month": "2018-01",
+        "total": 715
+      },
+      {
+        "month": "2018-02",
+        "total": 338
+      },
+      {
+        "month": "2018-03",
+        "total": 811
+      },
+      {
+        "month": "2018-04",
+        "total": 917
+      },
+      {
+        "month": "2018-05",
+        "total": 541
+      },
+      {
+        "month": "2018-06",
+        "total": 1539
+      },
+      {
+        "month": "2018-07",
+        "total": 79
+      },
+      {
+        "month": "2018-08",
+        "total": 1102
+      },
+      {
+        "month": "2018-09",
+        "total": 702
+      },
+      {
+        "month": "2018-10",
+        "total": 2197
+      },
+      {
+        "month": "2018-11",
+        "total": 64
+      },
+      {
+        "month": "2018-12",
+        "total": 519
+      },
+      {
+        "month": "2019-01",
+        "total": 1793
+      },
+      {
+        "month": "2019-02",
+        "total": 2064
+      },
+      {
+        "month": "2019-03",
+        "total": 1624
+      },
+      {
+        "month": "2019-04",
+        "total": 1266
+      },
+      {
+        "month": "2019-05",
+        "total": 2117
+      },
+      {
+        "month": "2019-06",
+        "total": 1161
+      },
+      {
+        "month": "2019-07",
+        "total": 3867
+      },
+      {
+        "month": "2019-08",
+        "total": 1013
+      },
+      {
+        "month": "2019-09",
+        "total": 2111
+      },
+      {
+        "month": "2019-10",
+        "total": 3085
+      },
+      {
+        "month": "2019-11",
+        "total": 1265
+      },
+      {
+        "month": "2019-12",
+        "total": 1666
+      },
+      {
+        "month": "2020-01",
+        "total": 7806
+      },
+      {
+        "month": "2020-02",
+        "total": 1698
+      },
+      {
+        "month": "2020-03",
+        "total": 2202
+      },
+      {
+        "month": "2020-04",
+        "total": 3270
+      },
+      {
+        "month": "2020-05",
+        "total": 1894
+      },
+      {
+        "month": "2020-06",
+        "total": 1887
+      },
+      {
+        "month": "2020-07",
+        "total": 4319
+      },
+      {
+        "month": "2020-08",
+        "total": 264
+      },
+      {
+        "month": "2020-09",
+        "total": 1456
+      },
+      {
+        "month": "2020-10",
+        "total": 8410
+      },
+      {
+        "month": "2020-11",
+        "total": 720
+      },
+      {
+        "month": "2020-12",
+        "total": 3710
+      },
+      {
+        "month": "2021-01",
+        "total": 1911
+      },
+      {
+        "month": "2021-02",
+        "total": 1453
+      },
+      {
+        "month": "2021-03",
+        "total": 2173
+      },
+      {
+        "month": "2021-04",
+        "total": 2109
+      },
+      {
+        "month": "2021-05",
+        "total": 2388
+      },
+      {
+        "month": "2021-06",
+        "total": 1499
+      },
+      {
+        "month": "2021-07",
+        "total": 4831
+      },
+      {
+        "month": "2021-08",
+        "total": 1522
+      },
+      {
+        "month": "2021-09",
+        "total": 1917
+      },
+      {
+        "month": "2021-10",
+        "total": 3245
+      },
+      {
+        "month": "2021-11",
+        "total": 298
+      },
+      {
+        "month": "2021-12",
+        "total": 1216
+      },
+      {
+        "month": "2022-01",
+        "total": 7855
+      },
+      {
+        "month": "2022-02",
+        "total": 1985
+      },
+      {
+        "month": "2022-03",
+        "total": 1653
+      },
+      {
+        "month": "2022-04",
+        "total": 4523
+      },
+      {
+        "month": "2022-05",
+        "total": 4795
+      },
+      {
+        "month": "2022-06",
+        "total": 1023
+      },
+      {
+        "month": "2022-07",
+        "total": 1447
+      },
+      {
+        "month": "2022-08",
+        "total": 3153
+      },
+      {
+        "month": "2022-09",
+        "total": 4776
+      },
+      {
+        "month": "2022-10",
+        "total": 3274
+      },
+      {
+        "month": "2022-11",
+        "total": 2304
+      },
+      {
+        "month": "2022-12",
+        "total": 2329
+      },
+      {
+        "month": "2023-01",
+        "total": 1869
+      },
+      {
+        "month": "2023-02",
+        "total": 2938
+      },
+      {
+        "month": "2023-03",
+        "total": 4772
+      },
+      {
+        "month": "2023-04",
+        "total": 5357
+      },
+      {
+        "month": "2023-05",
+        "total": 2055
+      },
+      {
+        "month": "2023-06",
+        "total": 4811
+      },
+      {
+        "month": "2023-07",
+        "total": 2433
+      },
+      {
+        "month": "2023-08",
+        "total": 2725
+      },
+      {
+        "month": "2023-09",
+        "total": 3017
+      },
+      {
+        "month": "2023-10",
+        "total": 4195
+      },
+      {
+        "month": "2023-11",
+        "total": 3381
+      },
+      {
+        "month": "2023-12",
+        "total": 4834
+      },
+      {
+        "month": "2024-01",
+        "total": 3153
+      },
+      {
+        "month": "2024-02",
+        "total": 3801
+      },
+      {
+        "month": "2024-03",
+        "total": 5561
+      },
+      {
+        "month": "2024-04",
+        "total": 3373
+      },
+      {
+        "month": "2024-05",
+        "total": 4027
+      },
+      {
+        "month": "2024-06",
+        "total": 2847
+      },
+      {
+        "month": "2024-07",
+        "total": 3875
+      },
+      {
+        "month": "2024-08",
+        "total": 3215
+      },
+      {
+        "month": "2024-09",
+        "total": 3422
+      },
+      {
+        "month": "2024-10",
+        "total": 5634
+      },
+      {
+        "month": "2024-11",
+        "total": 2135
+      },
+      {
+        "month": "2024-12",
+        "total": 3006
+      },
+      {
+        "month": "2025-01",
+        "total": 5471
+      }
+    ],
+    "triage": {
+      "manualNorisk": 17046,
+      "aiNorisk": 11959,
+      "untriaged": 207651
+    }
+  },
+  "chartsByYear": {
+    "2015": {
+      "severity": {
+        "critical": 24,
+        "high": 607,
+        "medium": 804,
+        "low": 217
+      },
+      "riskFactors": [
+        {
+          "factor": "Attack vector: network",
+          "count": 1650
+        },
+        {
+          "factor": "Has fix",
+          "count": 1257
+        },
+        {
+          "factor": "Medium severity",
+          "count": 804
+        },
+        {
+          "factor": "High severity",
+          "count": 607
+        },
+        {
+          "factor": "Remote execution",
+          "count": 257
+        },
+        {
+          "factor": "Attack complexity: low",
+          "count": 49
+        },
+        {
+          "factor": "Critical severity",
+          "count": 24
+        },
+        {
+          "factor": "DoS - Low",
+          "count": 4
+        },
+        {
+          "factor": "Package in use",
+          "count": 4
+        },
+        {
+          "factor": "DoS - High",
+          "count": 1
+        },
+        {
+          "factor": "Exploit exists - POC",
+          "count": 1
+        }
+      ]
+    },
+    "2016": {
+      "severity": {
+        "critical": 2,
+        "high": 368,
+        "medium": 2020,
+        "low": 709
+      },
+      "riskFactors": [
+        {
+          "factor": "Attack vector: network",
+          "count": 2442
+        },
+        {
+          "factor": "Medium severity",
+          "count": 2020
+        },
+        {
+          "factor": "Has fix",
+          "count": 1669
+        },
+        {
+          "factor": "Remote execution",
+          "count": 1322
+        },
+        {
+          "factor": "Attack complexity: low",
+          "count": 1112
+        },
+        {
+          "factor": "DoS - Low",
+          "count": 704
+        },
+        {
+          "factor": "High severity",
+          "count": 368
+        },
+        {
+          "factor": "DoS - High",
+          "count": 345
+        },
+        {
+          "factor": "Exploit exists - POC",
+          "count": 41
+        },
+        {
+          "factor": "Package in use",
+          "count": 19
+        },
+        {
+          "factor": "Critical severity",
+          "count": 2
+        },
+        {
+          "factor": "Exploit exists - in the wild",
+          "count": 1
+        }
+      ]
+    },
+    "2017": {
+      "severity": {
+        "critical": 6,
+        "high": 58,
+        "medium": 2334,
+        "low": 3729
+      },
+      "riskFactors": [
+        {
+          "factor": "Attack complexity: low",
+          "count": 3338
+        },
+        {
+          "factor": "Medium severity",
+          "count": 2334
+        },
+        {
+          "factor": "DoS - Low",
+          "count": 1985
+        },
+        {
+          "factor": "Has fix",
+          "count": 1926
+        },
+        {
+          "factor": "Attack vector: network",
+          "count": 1623
+        },
+        {
+          "factor": "Remote execution",
+          "count": 1513
+        },
+        {
+          "factor": "DoS - High",
+          "count": 1161
+        },
+        {
+          "factor": "Package in use",
+          "count": 82
+        },
+        {
+          "factor": "Exploit exists - POC",
+          "count": 63
+        },
+        {
+          "factor": "High severity",
+          "count": 58
+        },
+        {
+          "factor": "Exploit exists - in the wild",
+          "count": 13
+        },
+        {
+          "factor": "Critical severity",
+          "count": 6
+        }
+      ]
+    },
+    "2018": {
+      "severity": {
+        "critical": 21,
+        "high": 334,
+        "medium": 4794,
+        "low": 4375
+      },
+      "riskFactors": [
+        {
+          "factor": "Has fix",
+          "count": 8625
+        },
+        {
+          "factor": "Attack complexity: low",
+          "count": 6247
+        },
+        {
+          "factor": "Medium severity",
+          "count": 4794
+        },
+        {
+          "factor": "Attack vector: network",
+          "count": 4681
+        },
+        {
+          "factor": "DoS - Low",
+          "count": 4405
+        },
+        {
+          "factor": "DoS - High",
+          "count": 2230
+        },
+        {
+          "factor": "Package in use",
+          "count": 748
+        },
+        {
+          "factor": "High severity",
+          "count": 334
+        },
+        {
+          "factor": "Remote execution",
+          "count": 302
+        },
+        {
+          "factor": "Exploit exists - POC",
+          "count": 271
+        },
+        {
+          "factor": "Critical severity",
+          "count": 21
+        }
+      ]
+    },
+    "2019": {
+      "severity": {
+        "critical": 373,
+        "high": 1952,
+        "medium": 13509,
+        "low": 7198
+      },
+      "riskFactors": [
+        {
+          "factor": "Has fix",
+          "count": 21022
+        },
+        {
+          "factor": "Attack vector: network",
+          "count": 15307
+        },
+        {
+          "factor": "Attack complexity: low",
+          "count": 14424
+        },
+        {
+          "factor": "Medium severity",
+          "count": 13509
+        },
+        {
+          "factor": "DoS - High",
+          "count": 7444
+        },
+        {
+          "factor": "DoS - Low",
+          "count": 5234
+        },
+        {
+          "factor": "High severity",
+          "count": 1952
+        },
+        {
+          "factor": "Package in use",
+          "count": 1581
+        },
+        {
+          "factor": "Remote execution",
+          "count": 955
+        },
+        {
+          "factor": "Exploit exists - POC",
+          "count": 916
+        },
+        {
+          "factor": "Critical severity",
+          "count": 373
+        },
+        {
+          "factor": "Exploit exists - in the wild",
+          "count": 6
+        }
+      ]
+    },
+    "2020": {
+      "severity": {
+        "critical": 87,
+        "high": 7627,
+        "medium": 19013,
+        "low": 10909
+      },
+      "riskFactors": [
+        {
+          "factor": "Has fix",
+          "count": 35033
+        },
+        {
+          "factor": "Attack vector: network",
+          "count": 27000
+        },
+        {
+          "factor": "Medium severity",
+          "count": 19013
+        },
+        {
+          "factor": "Attack complexity: low",
+          "count": 15434
+        },
+        {
+          "factor": "DoS - High",
+          "count": 15166
+        },
+        {
+          "factor": "Package in use",
+          "count": 7642
+        },
+        {
+          "factor": "High severity",
+          "count": 7627
+        },
+        {
+          "factor": "DoS - Low",
+          "count": 5857
+        },
+        {
+          "factor": "Remote execution",
+          "count": 2085
+        },
+        {
+          "factor": "Exploit exists - POC",
+          "count": 1657
+        },
+        {
+          "factor": "Exploit exists - in the wild",
+          "count": 759
+        },
+        {
+          "factor": "Critical severity",
+          "count": 87
+        }
+      ]
+    },
+    "2021": {
+      "severity": {
+        "critical": 598,
+        "high": 4640,
+        "medium": 15162,
+        "low": 4162
+      },
+      "riskFactors": [
+        {
+          "factor": "Has fix",
+          "count": 19474
+        },
+        {
+          "factor": "Attack vector: network",
+          "count": 18093
+        },
+        {
+          "factor": "Medium severity",
+          "count": 15162
+        },
+        {
+          "factor": "Attack complexity: low",
+          "count": 14038
+        },
+        {
+          "factor": "DoS - High",
+          "count": 11819
+        },
+        {
+          "factor": "DoS - Low",
+          "count": 5052
+        },
+        {
+          "factor": "High severity",
+          "count": 4640
+        },
+        {
+          "factor": "Package in use",
+          "count": 4016
+        },
+        {
+          "factor": "Exploit exists - POC",
+          "count": 2112
+        },
+        {
+          "factor": "Remote execution",
+          "count": 1675
+        },
+        {
+          "factor": "Critical severity",
+          "count": 598
+        },
+        {
+          "factor": "Exploit exists - in the wild",
+          "count": 42
+        }
+      ]
+    },
+    "2022": {
+      "severity": {
+        "critical": 497,
+        "high": 9903,
+        "medium": 22883,
+        "low": 5834
+      },
+      "riskFactors": [
+        {
+          "factor": "Has fix",
+          "count": 37881
+        },
+        {
+          "factor": "Attack vector: network",
+          "count": 35428
+        },
+        {
+          "factor": "Attack complexity: low",
+          "count": 30561
+        },
+        {
+          "factor": "DoS - High",
+          "count": 24009
+        },
+        {
+          "factor": "Medium severity",
+          "count": 22883
+        },
+        {
+          "factor": "High severity",
+          "count": 9903
+        },
+        {
+          "factor": "Package in use",
+          "count": 5725
+        },
+        {
+          "factor": "DoS - Low",
+          "count": 5574
+        },
+        {
+          "factor": "Remote execution",
+          "count": 3198
+        },
+        {
+          "factor": "Exploit exists - POC",
+          "count": 2414
+        },
+        {
+          "factor": "Exploit exists - in the wild",
+          "count": 591
+        },
+        {
+          "factor": "Critical severity",
+          "count": 497
+        }
+      ]
+    },
+    "2023": {
+      "severity": {
+        "critical": 106,
+        "high": 8172,
+        "medium": 24091,
+        "low": 10018
+      },
+      "riskFactors": [
+        {
+          "factor": "Has fix",
+          "count": 33278
+        },
+        {
+          "factor": "Attack vector: network",
+          "count": 32512
+        },
+        {
+          "factor": "Attack complexity: low",
+          "count": 32325
+        },
+        {
+          "factor": "Medium severity",
+          "count": 24091
+        },
+        {
+          "factor": "DoS - High",
+          "count": 20039
+        },
+        {
+          "factor": "High severity",
+          "count": 8172
+        },
+        {
+          "factor": "DoS - Low",
+          "count": 4905
+        },
+        {
+          "factor": "Package in use",
+          "count": 4462
+        },
+        {
+          "factor": "Exploit exists - POC",
+          "count": 3364
+        },
+        {
+          "factor": "Exploit exists - in the wild",
+          "count": 1255
+        },
+        {
+          "factor": "Remote execution",
+          "count": 289
+        },
+        {
+          "factor": "Critical severity",
+          "count": 106
+        }
+      ]
+    },
+    "2024": {
+      "severity": {
+        "critical": 57,
+        "high": 10817,
+        "medium": 21685,
+        "low": 11490
+      },
+      "riskFactors": [
+        {
+          "factor": "Attack vector: network",
+          "count": 35128
+        },
+        {
+          "factor": "Has fix",
+          "count": 33061
+        },
+        {
+          "factor": "Attack complexity: low",
+          "count": 25025
+        },
+        {
+          "factor": "Medium severity",
+          "count": 21685
+        },
+        {
+          "factor": "Recent vulnerability",
+          "count": 16810
+        },
+        {
+          "factor": "DoS - High",
+          "count": 15158
+        },
+        {
+          "factor": "DoS - Low",
+          "count": 11227
+        },
+        {
+          "factor": "High severity",
+          "count": 10817
+        },
+        {
+          "factor": "Package in use",
+          "count": 4392
+        },
+        {
+          "factor": "Remote execution",
+          "count": 1728
+        },
+        {
+          "factor": "Exploit exists - POC",
+          "count": 705
+        },
+        {
+          "factor": "Critical severity",
+          "count": 57
+        },
+        {
+          "factor": "Exploit exists - in the wild",
+          "count": 1
+        }
+      ]
+    },
+    "2025": {
+      "severity": {
+        "critical": 2,
+        "high": 1363,
+        "medium": 1698,
+        "low": 2408
+      },
+      "riskFactors": [
+        {
+          "factor": "Recent vulnerability",
+          "count": 5471
+        },
+        {
+          "factor": "Attack complexity: low",
+          "count": 2376
+        },
+        {
+          "factor": "DoS - High",
+          "count": 2294
+        },
+        {
+          "factor": "Attack vector: network",
+          "count": 1827
+        },
+        {
+          "factor": "Medium severity",
+          "count": 1698
+        },
+        {
+          "factor": "High severity",
+          "count": 1363
+        },
+        {
+          "factor": "Has fix",
+          "count": 700
+        },
+        {
+          "factor": "Package in use",
+          "count": 188
+        },
+        {
+          "factor": "DoS - Low",
+          "count": 124
+        },
+        {
+          "factor": "Critical severity",
+          "count": 2
+        },
+        {
+          "factor": "Remote execution",
+          "count": 1
+        }
+      ]
+    }
+  }
+}

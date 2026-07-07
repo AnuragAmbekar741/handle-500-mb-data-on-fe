@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "generatedAt": "2026-07-07T06:59:00.515Z",
+  "totalRecords": 236656,
+  "chunks": [
+    {
+      "file": "chunk-001.ndjson",
+      "records": 1000,
+      "bytes": 535772
+    },
+    {
+      "file": "chunk-002.ndjson",
+      "records": 14625,
+      "bytes": 8388251
+    },
+    {
+      "file": "chunk-003.ndjson",
+      "records": 14649,
+      "bytes": 8388497
+    },
+    {
+      "file": "chunk-004.ndjson",
+      "records": 14531,
+      "bytes": 8388587
+    },
+    {
+      "file": "chunk-005.ndjson",
+      "records": 14540,
+      "bytes": 8388318
+    },
+    {
+      "file": "chunk-006.ndjson",
+      "records": 14523,
+      "bytes": 8388170
+    },
+    {
+      "file": "chunk-007.ndjson",
+      "records": 14370,
+      "bytes": 8388606
+    },
+    {
+      "file": "chunk-008.ndjson",
+      "records": 14058,
+      "bytes": 8388350
+    },
+    {
+      "file": "chunk-009.ndjson",
+      "records": 14159,
+      "bytes": 8388172
+    },
+    {
+      "file": "chunk-010.ndjson",
+      "records": 13877,
+      "bytes": 8388179
+    },
+    {
+      "file": "chunk-011.ndjson",
+      "records": 14383,
+      "bytes": 8388583
+    },
+    {
+      "file": "chunk-012.ndjson",
+      "records": 14663,
+      "bytes": 8388572
+    },
+    {
+      "file": "chunk-013.ndjson",
+      "records": 14511,
+      "bytes": 8388127
+    },
+    {
+      "file": "chunk-014.ndjson",
+      "records": 14398,
+      "bytes": 8388019
+    },
+    {
+      "file": "chunk-015.ndjson",
+      "records": 14624,
+      "bytes": 8388587
+    },
+    {
+      "file": "chunk-016.ndjson",
+      "records": 14658,
+      "bytes": 8388091
+    },
+    {
+      "file": "chunk-017.ndjson",
+      "records": 15384,
+      "bytes": 8388227
+    },
+    {
+      "file": "chunk-018.ndjson",
+      "records": 3703,
+      "bytes": 2098354
+    }
+  ]
+}
