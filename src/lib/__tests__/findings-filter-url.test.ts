@@ -1,12 +1,18 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  parseAnalysisExclusionsFromSearchParams,
   parseFindingsFiltersFromSearchParams,
   parseFindingsSearchFromSearchParams,
+  parseFindingsUrlState,
   serializeFindingsFiltersToSearchParams,
   serializeFindingsUrlState,
 } from "@/lib/findings-filter-url"
-import { EMPTY_FINDINGS_FILTERS, type FindingsFiltersValue } from "@/types/findings-filter"
+import {
+  EMPTY_ANALYSIS_EXCLUSIONS,
+  EMPTY_FINDINGS_FILTERS,
+  type FindingsFiltersValue,
+} from "@/types/findings-filter"
 
 describe("findings-filter-url", () => {
   it("parses comma-separated filter params", () => {
@@ -87,7 +93,9 @@ describe("findings-filter-url", () => {
       riskFactors: ["Has fix", "High severity"],
     })
 
-    expect(params.toString()).toBe("severity=low&riskFactors=Has+fix%2CHigh+severity")
+    expect(params.toString()).toBe(
+      "severity=low&riskFactors=Has+fix%2CHigh+severity"
+    )
   })
 
   it("round-trips filters through parse and serialize", () => {
@@ -151,5 +159,84 @@ describe("findings-filter-url", () => {
 
     expect(parseFindingsFiltersFromSearchParams(serialized)).toEqual(filters)
     expect(parseFindingsSearchFromSearchParams(serialized)).toBe(search)
+  })
+
+  it("parses analysis exclusion params", () => {
+    const params = new URLSearchParams("analysis=1&ai=1")
+
+    expect(parseAnalysisExclusionsFromSearchParams(params)).toEqual({
+      excludeManual: true,
+      excludeAi: true,
+    })
+  })
+
+  it("serializes analysis exclusion params", () => {
+    const params = serializeFindingsUrlState(EMPTY_FINDINGS_FILTERS, "", {
+      excludeManual: true,
+      excludeAi: false,
+    })
+
+    expect(params.toString()).toBe("analysis=1")
+  })
+
+  it("round-trips full findings URL state", () => {
+    const state = {
+      filters: {
+        ...EMPTY_FINDINGS_FILTERS,
+        severity: ["high"],
+      } satisfies FindingsFiltersValue,
+      search: "python",
+      analysisExclusions: {
+        excludeManual: true,
+        excludeAi: true,
+      },
+    }
+
+    const serialized = serializeFindingsUrlState(
+      state.filters,
+      state.search,
+      state.analysisExclusions
+    )
+
+    expect(parseFindingsUrlState(serialized)).toEqual(state)
+  })
+
+  it("preserves analysis params when serializing filters and search", () => {
+    const serialized = serializeFindingsUrlState(
+      { ...EMPTY_FINDINGS_FILTERS, severity: ["high"] },
+      "cve",
+      { excludeManual: false, excludeAi: true }
+    )
+
+    expect(parseFindingsUrlState(serialized)).toEqual({
+      filters: { ...EMPTY_FINDINGS_FILTERS, severity: ["high"] },
+      search: "cve",
+      analysisExclusions: { excludeManual: false, excludeAi: true },
+    })
+  })
+
+  it("omits analysis params when exclusions are empty", () => {
+    const serialized = serializeFindingsUrlState(
+      EMPTY_FINDINGS_FILTERS,
+      "",
+      EMPTY_ANALYSIS_EXCLUSIONS
+    )
+
+    expect(serialized.toString()).toBe("")
+    expect(parseAnalysisExclusionsFromSearchParams(serialized)).toEqual(
+      EMPTY_ANALYSIS_EXCLUSIONS
+    )
+  })
+
+  it("parses scoring risk factor params", () => {
+    const params = new URLSearchParams(
+      "riskFactors=Exploit+exists+-+in+the+wild,Remote+execution,Recent+vulnerability"
+    )
+
+    expect(parseFindingsFiltersFromSearchParams(params).riskFactors).toEqual([
+      "Exploit exists - in the wild",
+      "Remote execution",
+      "Recent vulnerability",
+    ])
   })
 })

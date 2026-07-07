@@ -37,7 +37,7 @@ export function FindingsTablePagination({
       )}
     >
       <p className="text-caption text-ink-muted">{summary}</p>
-      <div className="flex items-center gap-[var(--space-xs)]">
+      <div className="flex shrink-0 items-center gap-[var(--space-xs)]">
         <Button
           type="button"
           variant="outline"

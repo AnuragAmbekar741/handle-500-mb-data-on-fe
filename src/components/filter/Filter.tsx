@@ -40,6 +40,24 @@ type FilterProps = {
   disabled?: boolean
 }
 
+type FilterTriggerLabelProps = {
+  activeCount: number
+}
+
+function FilterTriggerLabel({ activeCount }: FilterTriggerLabelProps) {
+  return (
+    <>
+      <ListFilter className="size-3.5 text-ink-subtle" />
+      Filter
+      {activeCount > 0 ? (
+        <span className="text-caption ml-0.5 inline-flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-primary px-1.5 font-semibold text-primary-foreground">
+          {activeCount}
+        </span>
+      ) : null}
+    </>
+  )
+}
+
 export function Filter({ value, onChange, className, disabled = false }: FilterProps) {
   const [activeCategoryId, setActiveCategoryId] = useState<FilterCategoryId>(
     FILTER_CATEGORIES[0]!.id
@@ -61,33 +79,25 @@ export function Filter({ value, onChange, className, disabled = false }: FilterP
       aria-label={
         activeCount > 0 ? `Filter, ${activeCount} active` : "Filter findings"
       }
-    />
+    >
+      <FilterTriggerLabel activeCount={activeCount} />
+    </Button>
   )
+
+  if (disabled) {
+    return (
+      <Tooltip>
+        <TooltipTrigger render={filterButton} />
+        <TooltipContent side="bottom">
+          Filters available after findings finish loading
+        </TooltipContent>
+      </Tooltip>
+    )
+  }
 
   return (
     <Popover>
-      <PopoverTrigger
-        render={
-          disabled ? (
-            <Tooltip>
-              <TooltipTrigger render={filterButton} />
-              <TooltipContent side="bottom">
-                Filters available after findings finish loading
-              </TooltipContent>
-            </Tooltip>
-          ) : (
-            filterButton
-          )
-        }
-      >
-        <ListFilter className="size-3.5 text-ink-subtle" />
-        Filter
-        {activeCount > 0 ? (
-          <span className="text-caption ml-0.5 inline-flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-primary px-1.5 font-semibold text-primary-foreground">
-            {activeCount}
-          </span>
-        ) : null}
-      </PopoverTrigger>
+      <PopoverTrigger render={filterButton} />
 
       <PopoverContent
         align="start"

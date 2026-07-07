@@ -2,12 +2,20 @@ import "fake-indexeddb/auto"
 
 import { beforeAll, beforeEach, describe, expect, it } from "vitest"
 
-import { getFindingsPage } from "@/lib/db/findings"
+import {
+  withCriticalScoreFields,
+  withDisplayOrder,
+} from "@/lib/db/__tests__/findings-test-helpers"
+import {
+  getFindingsFilteredCount,
+  getFindingsPage,
+  getFindingsSortedIds,
+  isDefaultFindingsView,
+} from "@/lib/db/findings"
 import { db } from "@/lib/db/schema"
 import { EMPTY_FINDINGS_FILTERS } from "@/types/findings-filter"
-import type { VulnerabilityRecord } from "@/types/vulnerability/vulnerability"
 
-const baseRecord: VulnerabilityRecord = {
+const baseRecord = withCriticalScoreFields({
   id: "base",
   cve: "CVE-2024-BASE",
   severity: "high",
@@ -24,49 +32,77 @@ const baseRecord: VulnerabilityRecord = {
   repoName: "repo-a",
   imageName: "image-a",
   imageVersion: "1.0.0",
-}
+  exposed: false,
+})
 
-const fixtures: VulnerabilityRecord[] = [
+const { criticalScore: _baseScore, displayOrder: _baseOrder, ...baseWithoutScores } =
+  baseRecord
+
+const rawFixtures = [
   {
-    ...baseRecord,
+    ...baseWithoutScores,
     id: "newest-high-system-fixed",
-    severity: "high",
-    owner: "system",
+    severity: "high" as const,
+    owner: "system" as const,
     published: "2024-12-31T23:59:59.000Z",
     fixDate: "2025-01-01T00:00:00.000Z",
-    kaiStatus: "invalid - norisk",
+    kaiStatus: "invalid - norisk" as const,
     riskFactors: ["Has fix", "High severity"],
   },
   {
-    ...baseRecord,
+    ...baseWithoutScores,
     id: "middle-medium-user-open",
-    severity: "medium",
-    owner: "user",
+    severity: "medium" as const,
+    owner: "user" as const,
     published: "2024-06-15T12:00:00.000Z",
-    kaiStatus: "ai-invalid-norisk",
+    kaiStatus: "ai-invalid-norisk" as const,
     packageType: "npm",
     riskFactors: ["Attack vector: network"],
   },
   {
-    ...baseRecord,
+    ...baseWithoutScores,
     id: "older-low-system-untriaged",
-    severity: "low",
-    owner: "system",
+    severity: "low" as const,
+    owner: "system" as const,
     published: "2024-03-01T00:00:00.000Z",
     kaiStatus: undefined,
     packageType: "deb",
   },
   {
-    ...baseRecord,
+    ...baseWithoutScores,
     id: "oldest-critical-user-fixed",
-    severity: "critical",
-    owner: "user",
+    severity: "critical" as const,
+    owner: "user" as const,
     published: "2024-01-01T00:00:00.000Z",
     fixDate: "2024-02-01T00:00:00.000Z",
     packageType: "rpm",
-    kaiStatus: "invalid - norisk",
+    kaiStatus: "invalid - norisk" as const,
   },
 ]
+
+const fixtures = withDisplayOrder(rawFixtures)
+
+async function queryFindingsPage(
+  params: Parameters<typeof getFindingsPage>[0]
+) {
+  if (
+    isDefaultFindingsView({
+      filters: params.filters,
+      search: params.search,
+      analysisExclusions: params.analysisExclusions,
+    })
+  ) {
+    return getFindingsPage(params)
+  }
+
+  const sortedIds = await getFindingsSortedIds({
+    filters: params.filters,
+    search: params.search,
+    analysisExclusions: params.analysisExclusions,
+  })
+
+  return getFindingsPage({ ...params, sortedIds })
+}
 
 describe("getFindingsPage", () => {
   beforeAll(async () => {
@@ -80,19 +116,22 @@ describe("getFindingsPage", () => {
   it("returns empty page when no records exist", async () => {
     const result = await getFindingsPage({ page: 1, pageSize: 10 })
 
-    expect(result).toEqual({ records: [], totalRecords: 0 })
+    expect(result).toEqual({
+      records: [],
+      totalRecords: 0,
+      criticalRecordIds: [],
+    })
   })
 
-  it("returns newest-first records on page 1 without filters", async () => {
+  it("returns displayOrder records on page 1 without filters", async () => {
     await db.findings.bulkAdd(fixtures)
 
     const result = await getFindingsPage({ page: 1, pageSize: 2 })
 
     expect(result.totalRecords).toBe(4)
-    expect(result.records.map((r) => r.id)).toEqual([
-      "newest-high-system-fixed",
-      "middle-medium-user-open",
-    ])
+    expect(result.records.map((r) => r.id)).toEqual(
+      fixtures.slice(0, 2).map((record) => record.id)
+    )
   })
 
   it("returns correct offset on page 2 without filters", async () => {
@@ -101,16 +140,15 @@ describe("getFindingsPage", () => {
     const result = await getFindingsPage({ page: 2, pageSize: 2 })
 
     expect(result.totalRecords).toBe(4)
-    expect(result.records.map((r) => r.id)).toEqual([
-      "older-low-system-untriaged",
-      "oldest-critical-user-fixed",
-    ])
+    expect(result.records.map((r) => r.id)).toEqual(
+      fixtures.slice(2, 4).map((record) => record.id)
+    )
   })
 
   it("filters by severity", async () => {
     await db.findings.bulkAdd(fixtures)
 
-    const result = await getFindingsPage({
+    const result = await queryFindingsPage({
       page: 1,
       pageSize: 10,
       filters: { ...EMPTY_FINDINGS_FILTERS, severity: ["medium", "low"] },
@@ -126,7 +164,7 @@ describe("getFindingsPage", () => {
   it("filters by kaiStatus untriaged", async () => {
     await db.findings.bulkAdd(fixtures)
 
-    const result = await getFindingsPage({
+    const result = await queryFindingsPage({
       page: 1,
       pageSize: 10,
       filters: { ...EMPTY_FINDINGS_FILTERS, kaiStatus: ["untriaged"] },
@@ -139,6 +177,13 @@ describe("getFindingsPage", () => {
   it("filters by kaiStatus manual and ai with OR", async () => {
     await db.findings.bulkAdd(fixtures)
 
+    const sortedIds = await getFindingsSortedIds({
+      filters: {
+        ...EMPTY_FINDINGS_FILTERS,
+        kaiStatus: ["manual-norisk", "ai-norisk"],
+      },
+    })
+
     const result = await getFindingsPage({
       page: 1,
       pageSize: 10,
@@ -146,25 +191,24 @@ describe("getFindingsPage", () => {
         ...EMPTY_FINDINGS_FILTERS,
         kaiStatus: ["manual-norisk", "ai-norisk"],
       },
+      sortedIds,
     })
 
     expect(result.totalRecords).toBe(3)
-    expect(result.records.map((r) => r.id)).toEqual([
-      "newest-high-system-fixed",
-      "middle-medium-user-open",
-      "oldest-critical-user-fixed",
-    ])
+    expect(result.records.map((r) => r.id)).toEqual(
+      sortedIds.slice(0, 3)
+    )
   })
 
   it("filters by fixStatus open and fixed", async () => {
     await db.findings.bulkAdd(fixtures)
 
-    const openResult = await getFindingsPage({
+    const openResult = await queryFindingsPage({
       page: 1,
       pageSize: 10,
       filters: { ...EMPTY_FINDINGS_FILTERS, fixStatus: ["open"] },
     })
-    const fixedResult = await getFindingsPage({
+    const fixedResult = await queryFindingsPage({
       page: 1,
       pageSize: 10,
       filters: { ...EMPTY_FINDINGS_FILTERS, fixStatus: ["fixed"] },
@@ -185,6 +229,13 @@ describe("getFindingsPage", () => {
   it("filters by riskFactors with OR within category", async () => {
     await db.findings.bulkAdd(fixtures)
 
+    const sortedIds = await getFindingsSortedIds({
+      filters: {
+        ...EMPTY_FINDINGS_FILTERS,
+        riskFactors: ["Attack vector: network", "High severity"],
+      },
+    })
+
     const result = await getFindingsPage({
       page: 1,
       pageSize: 10,
@@ -192,17 +243,23 @@ describe("getFindingsPage", () => {
         ...EMPTY_FINDINGS_FILTERS,
         riskFactors: ["Attack vector: network", "High severity"],
       },
+      sortedIds,
     })
 
     expect(result.totalRecords).toBe(2)
-    expect(result.records.map((r) => r.id)).toEqual([
-      "newest-high-system-fixed",
-      "middle-medium-user-open",
-    ])
+    expect(result.records.map((r) => r.id)).toEqual(sortedIds)
   })
 
   it("combines filters with AND across categories", async () => {
     await db.findings.bulkAdd(fixtures)
+
+    const sortedIds = await getFindingsSortedIds({
+      filters: {
+        ...EMPTY_FINDINGS_FILTERS,
+        severity: ["high", "low"],
+        owner: ["system"],
+      },
+    })
 
     const result = await getFindingsPage({
       page: 1,
@@ -212,55 +269,61 @@ describe("getFindingsPage", () => {
         severity: ["high", "low"],
         owner: ["system"],
       },
+      sortedIds,
     })
 
     expect(result.totalRecords).toBe(2)
-    expect(result.records.map((r) => r.id)).toEqual([
-      "newest-high-system-fixed",
-      "older-low-system-untriaged",
-    ])
+    expect(result.records.map((r) => r.id)).toEqual(sortedIds)
   })
 
   it("paginates filtered results", async () => {
     await db.findings.bulkAdd(fixtures)
 
+    const sortedIds = await getFindingsSortedIds({
+      filters: { ...EMPTY_FINDINGS_FILTERS, owner: ["system", "user"] },
+    })
+
     const page1 = await getFindingsPage({
       page: 1,
       pageSize: 2,
       filters: { ...EMPTY_FINDINGS_FILTERS, owner: ["system", "user"] },
+      sortedIds,
     })
     const page2 = await getFindingsPage({
       page: 2,
       pageSize: 2,
       filters: { ...EMPTY_FINDINGS_FILTERS, owner: ["system", "user"] },
+      sortedIds,
     })
 
     expect(page1.totalRecords).toBe(4)
     expect(page1.records).toHaveLength(2)
     expect(page2.records).toHaveLength(2)
-    expect(page2.records[0]?.id).toBe("older-low-system-untriaged")
+    expect(page2.records[0]?.id).toBe(sortedIds[2])
   })
 
   it("filters by packageType", async () => {
     await db.findings.bulkAdd(fixtures)
 
+    const sortedIds = await getFindingsSortedIds({
+      filters: { ...EMPTY_FINDINGS_FILTERS, packageType: ["npm", "deb"] },
+    })
+
     const result = await getFindingsPage({
       page: 1,
       pageSize: 10,
       filters: { ...EMPTY_FINDINGS_FILTERS, packageType: ["npm", "deb"] },
+      sortedIds,
     })
 
     expect(result.totalRecords).toBe(2)
-    expect(result.records.map((r) => r.id)).toEqual([
-      "middle-medium-user-open",
-      "older-low-system-untriaged",
-    ])
+    expect(result.records.map((r) => r.id)).toEqual(sortedIds)
   })
 
   it("filters by packageName", async () => {
     await db.findings.bulkAdd(fixtures)
 
-    const result = await getFindingsPage({
+    const result = await queryFindingsPage({
       page: 1,
       pageSize: 10,
       filters: {
@@ -270,15 +333,15 @@ describe("getFindingsPage", () => {
     })
 
     expect(result.totalRecords).toBe(4)
-    expect(result.records.every((record) => record.packageName === "pkg-a")).toBe(
-      true
-    )
+    expect(
+      result.records.every((record) => record.packageName === "pkg-a")
+    ).toBe(true)
   })
 
   it("filters by published calendar year", async () => {
     await db.findings.bulkAdd(fixtures)
 
-    const result = await getFindingsPage({
+    const result = await queryFindingsPage({
       page: 1,
       pageSize: 10,
       filters: {
@@ -296,7 +359,7 @@ describe("getFindingsPage", () => {
   it("combines packageName with severity using AND", async () => {
     await db.findings.bulkAdd(fixtures)
 
-    const result = await getFindingsPage({
+    const result = await queryFindingsPage({
       page: 1,
       pageSize: 10,
       filters: {
@@ -311,7 +374,7 @@ describe("getFindingsPage", () => {
   })
 
   it("filters by text search on CVE, package name, and image name", async () => {
-    await db.findings.bulkAdd([
+    const searchFixtures = withDisplayOrder([
       {
         ...baseRecord,
         id: "search-cve",
@@ -335,17 +398,19 @@ describe("getFindingsPage", () => {
       },
     ])
 
-    const cveResult = await getFindingsPage({
+    await db.findings.bulkAdd(searchFixtures)
+
+    const cveResult = await queryFindingsPage({
       page: 1,
       pageSize: 10,
       search: "search",
     })
-    const packageResult = await getFindingsPage({
+    const packageResult = await queryFindingsPage({
       page: 1,
       pageSize: 10,
       search: "python3.9",
     })
-    const imageResult = await getFindingsPage({
+    const imageResult = await queryFindingsPage({
       page: 1,
       pageSize: 10,
       search: "python-app",
@@ -372,24 +437,26 @@ describe("getFindingsPage", () => {
   })
 
   it("combines text search with facet filters using AND", async () => {
-    await db.findings.bulkAdd([
-      {
-        ...baseRecord,
-        id: "search-high",
-        severity: "high",
-        packageName: "python3.9",
-        imageName: "img-high",
-      },
-      {
-        ...baseRecord,
-        id: "search-low",
-        severity: "low",
-        packageName: "python3.9",
-        imageName: "img-low",
-      },
-    ])
+    await db.findings.bulkAdd(
+      withDisplayOrder([
+        {
+          ...baseRecord,
+          id: "search-high",
+          severity: "high",
+          packageName: "python3.9",
+          imageName: "img-high",
+        },
+        {
+          ...baseRecord,
+          id: "search-low",
+          severity: "low",
+          packageName: "python3.9",
+          imageName: "img-low",
+        },
+      ])
+    )
 
-    const result = await getFindingsPage({
+    const result = await queryFindingsPage({
       page: 1,
       pageSize: 10,
       filters: { ...EMPTY_FINDINGS_FILTERS, severity: ["high"] },
@@ -398,5 +465,91 @@ describe("getFindingsPage", () => {
 
     expect(result.totalRecords).toBe(1)
     expect(result.records[0]?.id).toBe("search-high")
+  })
+
+  it("filters by analysis exclusions only", async () => {
+    await db.findings.bulkAdd(fixtures)
+
+    const manualExcluded = await queryFindingsPage({
+      page: 1,
+      pageSize: 10,
+      analysisExclusions: { excludeManual: true, excludeAi: false },
+    })
+    const aiExcluded = await queryFindingsPage({
+      page: 1,
+      pageSize: 10,
+      analysisExclusions: { excludeManual: false, excludeAi: true },
+    })
+    const bothExcluded = await queryFindingsPage({
+      page: 1,
+      pageSize: 10,
+      analysisExclusions: { excludeManual: true, excludeAi: true },
+    })
+
+    expect(manualExcluded.totalRecords).toBe(2)
+    expect(manualExcluded.records.map((record) => record.id)).toEqual([
+      "middle-medium-user-open",
+      "older-low-system-untriaged",
+    ])
+    expect(aiExcluded.totalRecords).toBe(3)
+    expect(aiExcluded.records.map((record) => record.id)).toEqual([
+      "newest-high-system-fixed",
+      "older-low-system-untriaged",
+      "oldest-critical-user-fixed",
+    ])
+    expect(bothExcluded.totalRecords).toBe(1)
+    expect(bothExcluded.records[0]?.id).toBe("older-low-system-untriaged")
+  })
+
+  it("returns filtered count without pagination", async () => {
+    await db.findings.bulkAdd(fixtures)
+
+    const count = await getFindingsFilteredCount({
+      analysisExclusions: { excludeManual: true, excludeAi: true },
+    })
+
+    expect(count).toBe(1)
+  })
+
+  it("returns critical findings before non-critical on page 1", async () => {
+    const criticalFixtures = withDisplayOrder([
+      {
+        ...baseRecord,
+        id: "newest-normal",
+        severity: "low",
+        cvss: 2,
+        riskFactors: [],
+        published: "2024-12-31T23:59:59.000Z",
+      },
+      {
+        ...baseRecord,
+        id: "critical-top",
+        severity: "critical",
+        cvss: 9.8,
+        riskFactors: ["Exploit exists - in the wild", "Remote execution"],
+        exposed: true,
+        published: "2024-01-01T00:00:00.000Z",
+      },
+    ])
+
+    await db.findings.bulkAdd(criticalFixtures)
+
+    const result = await getFindingsPage({ page: 1, pageSize: 2 })
+
+    expect(result.records.map((record) => record.id)).toEqual([
+      "critical-top",
+      "newest-normal",
+    ])
+    expect(result.criticalRecordIds).toEqual(["critical-top"])
+  })
+
+  it("getFindingsSortedIds returns critical-first order for filtered view", async () => {
+    await db.findings.bulkAdd(fixtures)
+
+    const sortedIds = await getFindingsSortedIds({
+      filters: { ...EMPTY_FINDINGS_FILTERS, owner: ["system", "user"] },
+    })
+
+    expect(sortedIds).toEqual(fixtures.map((record) => record.id))
   })
 })

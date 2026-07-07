@@ -68,12 +68,12 @@ export const TrendLineChart = memo(function TrendLineChart({
   if (isError || !trendByMonth) {
     return (
       <div
-        className={cn(cardClasses, "border-error/40 bg-error-soft", className)}
+        className={cn(cardClasses, "border-severity-critical/30 bg-severity-critical/10", className)}
         role="status"
         aria-label="Vulnerability trend: unable to load"
       >
-        <p className="text-body-sm text-mute">Vulnerability Trend</p>
-        <p className="text-caption text-error flex flex-1 items-center justify-center">
+        <p className="text-body-sm text-ink-muted">Vulnerability Trend</p>
+        <p className="text-caption text-severity-critical flex flex-1 items-center justify-center">
           Unable to load
         </p>
       </div>
@@ -83,7 +83,7 @@ export const TrendLineChart = memo(function TrendLineChart({
   return (
     <div className={cn(cardClasses, className)}>
       <div className="flex items-center gap-2 gap-[var(--space-xxs)]">
-        <p className="text-body-sm text-mute">Vulnerability Trend</p>
+        <p className="text-body-sm text-ink-muted">Vulnerability Trend</p>
       </div>
       <div className="min-h-[240px] flex-1" role="img" aria-label={peakSummary}>
         <ResponsiveContainer width="100%" height="100%">

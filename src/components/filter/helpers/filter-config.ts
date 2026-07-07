@@ -66,9 +66,14 @@ export const FILTER_CATEGORY_ICONS: Record<FilterCategoryId, LucideIcon> = {
 const SEVERITY_ORDER: Severity[] = ["critical", "high", "medium", "low"]
 
 const MOCK_RISK_FACTORS = [
-  "Has fix",
-  "High severity",
+  "Exploit exists - in the wild",
+  "Exploit exists - POC",
+  "Remote execution",
   "Attack vector: network",
+  "Package in use",
+  "Has fix",
+  "Recent vulnerability",
+  "High severity",
   "Attack complexity: low",
   "Remote code execution",
   "Privilege escalation",

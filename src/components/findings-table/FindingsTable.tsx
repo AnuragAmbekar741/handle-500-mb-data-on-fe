@@ -26,7 +26,7 @@ const COLUMN_WIDTH_CLASS: Record<string, string> = {
   severity: "w-[72px] max-w-[72px]",
   cvss: "w-[64px] max-w-[64px]",
   package: "w-[160px] max-w-[160px]",
-  imageName: "w-[200px] max-w-[200px]",
+  exposed: "w-[88px] max-w-[88px]",
   fixDate: "w-[96px] max-w-[96px]",
   published: "w-[96px] max-w-[96px]",
   kaiStatus: "w-[112px] max-w-[112px]",
@@ -34,6 +34,7 @@ const COLUMN_WIDTH_CLASS: Record<string, string> = {
 
 type FindingsTableProps = {
   records: VulnerabilityRecord[]
+  criticalRecordIds?: string[]
   isLoading: boolean
   isEmpty?: boolean
   emptyMessage?: string
@@ -44,6 +45,7 @@ type FindingsTableProps = {
 
 export function FindingsTable({
   records,
+  criticalRecordIds = [],
   isLoading,
   isEmpty = false,
   emptyMessage = "No findings yet",
@@ -51,6 +53,7 @@ export function FindingsTable({
   emptyAction,
   className,
 }: FindingsTableProps) {
+  const criticalIdSet = new Set(criticalRecordIds)
   const table = useReactTable({
     data: records,
     columns: findingsTableColumns,
@@ -115,20 +118,23 @@ export function FindingsTable({
             </TableRow>
           ) : (
             table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id} className="border-hairline">
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell
-                      key={cell.id}
-                      className={COLUMN_WIDTH_CLASS[cell.column.id]}
-                    >
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext()
-                      )}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
+                <TableRow
+                  key={row.id}
+                  className={cn(
+                    "border-hairline",
+                    criticalIdSet.has(row.original.id) && "bg-severity-critical/10"
+                  )}
+                >
+                {row.getVisibleCells().map((cell) => (
+                  <TableCell
+                    key={cell.id}
+                    className={COLUMN_WIDTH_CLASS[cell.column.id]}
+                  >
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))
           )}
         </TableBody>
       </Table>

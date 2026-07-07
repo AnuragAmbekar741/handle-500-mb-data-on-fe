@@ -1,5 +1,6 @@
 import { useState } from "react"
 
+import { AnalysisFilterBar } from "@/components/analysis-filter-bar/AnalysisFilterBar"
 import { Filter } from "@/components/filter/Filter"
 import { isFiltersEmpty } from "@/components/filter/helpers/filter-count"
 import { AppToolbar } from "@/components/app-toolbar/AppToolbar"
@@ -8,11 +9,14 @@ import { FindingsSearch } from "@/components/findings-search/FindingsSearch"
 import { FindingsTable } from "@/components/findings-table/FindingsTable"
 import { FindingsTablePagination } from "@/components/findings-table/FindingsTablePagination"
 import { Button } from "@/components/ui/button"
-import { useHydrationStatus } from "@/hooks/app-hooks/use-hydration-status"
-import { useFindingsFiltersUrl } from "@/hooks/use-findings-filters-url"
-import { useFindingsQuery } from "@/hooks/use-findings-query"
-import { useFindingsSearchUrl } from "@/hooks/use-findings-search-url"
+import { useAnalysisExclusionsUrl } from "@/hooks/findings/use-analysis-exclusions-url"
+import { useFindingsBaselineCount } from "@/hooks/findings/use-findings-baseline-count"
+import { useFindingsFiltersUrl } from "@/hooks/findings/use-findings-filters-url"
+import { useFindingsQuery } from "@/hooks/findings/use-findings-query"
+import { useFindingsSearchUrl } from "@/hooks/findings/use-findings-search-url"
+import { useHydrationStatus } from "@/hooks/findings/use-hydration-status"
 import { useChunkPreviewQuery } from "@/hooks/vul/use-get-vul-chunk"
+import { hasActiveAnalysisExclusions } from "@/lib/db/helpers/matches-findings-filters"
 import { hasActiveSearchQuery } from "@/lib/db/helpers/matches-text-search"
 import { PageLayout } from "@/layout/PageLayout"
 import { EMPTY_FINDINGS_FILTERS } from "@/types/findings-filter"
@@ -23,6 +27,7 @@ export default function FindingsPage() {
   const [page, setPage] = useState(1)
   const [filters, setFilters] = useFindingsFiltersUrl()
   const [search, setSearch] = useFindingsSearchUrl()
+  const [analysisExclusions, setAnalysisExclusions] = useAnalysisExclusionsUrl()
   const {
     data: seedRecords,
     isLoading: isSeedLoading,
@@ -37,23 +42,37 @@ export default function FindingsPage() {
   } = useHydrationStatus(seedRecords)
 
   const findingsEnabled = !isSeedLoading && !isError
-  const { data, isLoading: isFindingsLoading } = useFindingsQuery(
+  const {
+    data,
+    isLoading: isFindingsLoading,
+    isFetching: isFindingsFetching,
+  } = useFindingsQuery(
     page,
     PAGE_SIZE,
     filters,
     search,
+    analysisExclusions,
     findingsEnabled
   )
+  const { data: baselineCount, isLoading: isBaselineCountLoading } =
+    useFindingsBaselineCount(
+      filters,
+      search,
+      findingsEnabled && hasActiveAnalysisExclusions(analysisExclusions)
+    )
 
   const records = data?.records ?? []
   const totalRecords = data?.totalRecords ?? 0
+  const criticalRecordIds = data?.criticalRecordIds ?? []
   const isHydrating =
     hydrationStatus === "idle" || hydrationStatus === "hydrating"
   const hasActiveFilters = !isFiltersEmpty(filters)
   const hasActiveSearch = hasActiveSearchQuery(search)
-  const showTableLoading =
-    isSeedLoading ||
-    (findingsEnabled && isFindingsLoading && records.length === 0)
+  const isWaitingForFirstPage =
+    records.length === 0 &&
+    (isHydrating ||
+      (findingsEnabled && (isFindingsLoading || isFindingsFetching)))
+  const showTableLoading = isSeedLoading || isWaitingForFirstPage
   const showEmpty =
     !showTableLoading && hydrationStatus === "ready" && totalRecords === 0
 
@@ -64,6 +83,11 @@ export default function FindingsPage() {
 
   function handleSearchChange(next: string) {
     setSearch(next)
+    setPage(1)
+  }
+
+  function handleAnalysisExclusionsChange(next: typeof analysisExclusions) {
+    setAnalysisExclusions(next)
     setPage(1)
   }
 
@@ -91,7 +115,16 @@ export default function FindingsPage() {
       ) : (
         <div className="flex min-h-0 flex-1 flex-col bg-canvas">
           <div className="flex min-h-0 flex-1 flex-col">
-            <AppToolbar>
+            <AppToolbar
+              end={
+                <FindingsHydrationStatus
+                  status={hydrationStatus}
+                  recordsLoaded={recordsLoaded}
+                  errorMessage={errorMessage}
+                  onRetry={retry}
+                />
+              }
+            >
               <Filter
                 value={filters}
                 onChange={handleFiltersChange}
@@ -102,16 +135,19 @@ export default function FindingsPage() {
                 onChange={handleSearchChange}
                 disabled={isHydrating}
               />
-              <FindingsHydrationStatus
-                status={hydrationStatus}
-                recordsLoaded={recordsLoaded}
-                errorMessage={errorMessage}
-                onRetry={retry}
+              <AnalysisFilterBar
+                value={analysisExclusions}
+                onChange={handleAnalysisExclusionsChange}
+                disabled={isHydrating}
+                filteredCount={totalRecords}
+                baselineCount={baselineCount}
+                isImpactLoading={isBaselineCountLoading || showTableLoading}
               />
             </AppToolbar>
             <FindingsTable
               className="min-h-0 flex-1"
               records={records}
+              criticalRecordIds={criticalRecordIds}
               isLoading={showTableLoading}
               isEmpty={showEmpty}
               emptyMessage={

@@ -1,11 +1,17 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  hasActiveAnalysisExclusions,
   hasActiveFindingsFilters,
   mapKaiStatusFilterToDb,
+  matchesAnalysisExclusions,
   matchesFindingsFilters,
 } from "@/lib/db/helpers/matches-findings-filters"
-import { EMPTY_FINDINGS_FILTERS, type FindingsFiltersValue } from "@/types/findings-filter"
+import {
+  EMPTY_ANALYSIS_EXCLUSIONS,
+  EMPTY_FINDINGS_FILTERS,
+  type FindingsFiltersValue,
+} from "@/types/findings-filter"
 import type { VulnerabilityRecord } from "@/types/vulnerability/vulnerability"
 
 const baseRecord: VulnerabilityRecord = {
@@ -27,6 +33,9 @@ const baseRecord: VulnerabilityRecord = {
   repoName: "repo-a",
   imageName: "image-a",
   imageVersion: "1.0.0",
+  exposed: false,
+  criticalScore: 29,
+  displayOrder: 0,
 }
 
 describe("hasActiveFindingsFilters", () => {
@@ -218,6 +227,82 @@ describe("matchesFindingsFilters", () => {
     expect(matchesFindingsFilters(baseRecord, filters)).toBe(false)
     expect(
       matchesFindingsFilters({ ...baseRecord, owner: "user" }, filters)
+    ).toBe(true)
+  })
+})
+
+describe("hasActiveAnalysisExclusions", () => {
+  it("returns false when both exclusions are off", () => {
+    expect(hasActiveAnalysisExclusions(EMPTY_ANALYSIS_EXCLUSIONS)).toBe(false)
+  })
+
+  it("returns true when either exclusion is on", () => {
+    expect(
+      hasActiveAnalysisExclusions({
+        excludeManual: true,
+        excludeAi: false,
+      })
+    ).toBe(true)
+    expect(
+      hasActiveAnalysisExclusions({
+        excludeManual: false,
+        excludeAi: true,
+      })
+    ).toBe(true)
+  })
+})
+
+describe("matchesAnalysisExclusions", () => {
+  it("excludes manual no-risk when excludeManual is true", () => {
+    const exclusions = { excludeManual: true, excludeAi: false }
+
+    expect(matchesAnalysisExclusions(baseRecord, exclusions)).toBe(false)
+    expect(
+      matchesAnalysisExclusions(
+        { ...baseRecord, kaiStatus: "ai-invalid-norisk" },
+        exclusions
+      )
+    ).toBe(true)
+    expect(
+      matchesAnalysisExclusions(
+        { ...baseRecord, kaiStatus: undefined },
+        exclusions
+      )
+    ).toBe(true)
+  })
+
+  it("excludes AI no-risk when excludeAi is true", () => {
+    const exclusions = { excludeManual: false, excludeAi: true }
+
+    expect(matchesAnalysisExclusions(baseRecord, exclusions)).toBe(true)
+    expect(
+      matchesAnalysisExclusions(
+        { ...baseRecord, kaiStatus: "ai-invalid-norisk" },
+        exclusions
+      )
+    ).toBe(false)
+  })
+
+  it("combines with facet filters via AND", () => {
+    const filters = {
+      ...EMPTY_FINDINGS_FILTERS,
+      severity: ["high"],
+    } satisfies FindingsFiltersValue
+    const exclusions = { excludeManual: true, excludeAi: false }
+
+    expect(
+      matchesFindingsFilters(baseRecord, filters) &&
+        matchesAnalysisExclusions(baseRecord, exclusions)
+    ).toBe(false)
+    expect(
+      matchesFindingsFilters(
+        { ...baseRecord, kaiStatus: "ai-invalid-norisk" },
+        filters
+      ) &&
+        matchesAnalysisExclusions(
+          { ...baseRecord, kaiStatus: "ai-invalid-norisk" },
+          exclusions
+        )
     ).toBe(true)
   })
 })

@@ -2,7 +2,7 @@ import { Download, Loader2 } from "lucide-react"
 import { useCallback, type RefObject } from "react"
 
 import { Button } from "@/components/ui/button"
-import { useExportPdf } from "@/hooks/use-export-pdf"
+import { useExportPdf } from "@/hooks/export-pdf/use-export-pdf"
 import { cn } from "@/lib/cn"
 
 type ExportPdfButtonProps = {

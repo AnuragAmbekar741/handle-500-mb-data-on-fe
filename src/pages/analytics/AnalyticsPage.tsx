@@ -6,6 +6,7 @@ import { AnalyticsKpiGrid } from "@/components/analytics-kpi/AnalyticsKpiGrid"
 import { RiskFactorBar } from "@/components/analytics-charts/RiskFactorBar"
 import { SeverityDonut } from "@/components/analytics-charts/SeverityDonut"
 import { TrendLineChart } from "@/components/analytics-charts/TrendLineChart"
+import { TriageByYearChart } from "@/components/analytics-charts/TriageByYearChart"
 import { TriageComparison } from "@/components/analytics-charts/TriageComparison"
 import { ExportPdfButton } from "@/components/export-pdf/ExportPdfButton"
 import { Button } from "@/components/ui/button"
@@ -67,6 +68,12 @@ export default function AnalyticsPage() {
                 isLoading={isLoading}
                 isError={isError}
               />
+              <TriageByYearChart
+                className="lg:col-span-2"
+                byYear={data?.kpis.byYear}
+                isLoading={isLoading}
+                isError={isError}
+              />
               <TrendLineChart
                 className="lg:col-span-2"
                 trendByMonth={data?.charts.trendByMonth}
@@ -84,7 +91,7 @@ export default function AnalyticsPage() {
 
             {isError ? (
               <div className="flex flex-col gap-[var(--space-sm)]">
-                <p className="text-body-md text-body">
+                <p className="text-body text-ink-muted">
                   Could not load analytics data. Please try again.
                 </p>
                 <Button

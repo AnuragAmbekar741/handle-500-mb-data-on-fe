@@ -1,4 +1,5 @@
 import type {
+  AnalysisExclusions,
   FindingsFiltersValue,
   KaiStatusFilter,
 } from "@/types/findings-filter"
@@ -20,6 +21,27 @@ export function hasActiveFindingsFilters(
     filters.packageName.length > 0 ||
     filters.published.length > 0
   )
+}
+
+export function hasActiveAnalysisExclusions(
+  exclusions: AnalysisExclusions
+): boolean {
+  return exclusions.excludeManual || exclusions.excludeAi
+}
+
+export function matchesAnalysisExclusions(
+  record: VulnerabilityRecord,
+  exclusions: AnalysisExclusions
+): boolean {
+  if (exclusions.excludeManual && record.kaiStatus === "invalid - norisk") {
+    return false
+  }
+
+  if (exclusions.excludeAi && record.kaiStatus === "ai-invalid-norisk") {
+    return false
+  }
+
+  return true
 }
 
 export function mapKaiStatusFilterToDb(

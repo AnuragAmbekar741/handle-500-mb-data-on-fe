@@ -37,3 +37,13 @@ export const EMPTY_FINDINGS_FILTERS: FindingsFiltersValue = {
   packageName: [],
   published: [],
 }
+
+export type AnalysisExclusions = {
+  excludeManual: boolean
+  excludeAi: boolean
+}
+
+export const EMPTY_ANALYSIS_EXCLUSIONS: AnalysisExclusions = {
+  excludeManual: false,
+  excludeAi: false,
+}

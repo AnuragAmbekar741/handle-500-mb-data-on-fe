@@ -22,6 +22,11 @@ class VulnerabilityDatabase extends Dexie {
         "id, severity, kaiStatus, cve, packageName, packageType, owner, published, cvss, *riskFactors, [severity+kaiStatus]",
       hydrationMeta: "id",
     })
+    this.version(2).stores({
+      findings:
+        "id, severity, kaiStatus, cve, packageName, packageType, owner, published, cvss, criticalScore, displayOrder, *riskFactors, [severity+kaiStatus]",
+      hydrationMeta: "id",
+    })
   }
 }
 

@@ -6,6 +6,7 @@ import {
 } from "@/lib/db/schema"
 import type {
   VulnerabilityChunkInfo,
+  VulnerabilityManifest,
   VulnerabilityRecord,
 } from "@/types/vulnerability/vulnerability"
 
@@ -79,6 +80,38 @@ export function resetHydrationForRetry(): void {
   hydrationPromise = null
 }
 
+function resetHydrationProgressState(): void {
+  hydrationSucceeded = false
+  lastCompletedChunk = 0
+  recordsLoaded = 0
+}
+
+function getMaxChunkNumber(chunks: VulnerabilityChunkInfo[]): number {
+  return chunks.reduce((max, chunk) => {
+    const match = chunk.file.match(/chunk-(\d+)\.ndjson/)
+    return match ? Math.max(max, Number.parseInt(match[1], 10)) : max
+  }, 0)
+}
+
+async function isHydrationComplete(
+  meta: HydrationMeta,
+  manifest: VulnerabilityManifest,
+): Promise<boolean> {
+  if (meta.version !== manifest.version) return false
+  if (meta.totalRecords !== manifest.totalRecords) return false
+  const count = await db.findings.count()
+  return count === meta.totalRecords
+}
+
+function markHydrationComplete(
+  meta: HydrationMeta,
+  manifest: VulnerabilityManifest,
+): void {
+  hydrationSucceeded = true
+  recordsLoaded = meta.totalRecords
+  lastCompletedChunk = getMaxChunkNumber(manifest.chunks)
+}
+
 /** Clears module hydration state — for tests only. */
 export function resetHydrationModuleState(): void {
   hydrationPromise = null
@@ -90,15 +123,29 @@ export function resetHydrationModuleState(): void {
 export function hydrateDatabase(
   options: HydrateDatabaseOptions = {}
 ): Promise<void> {
-  if (hydrationSucceeded && !options.startFromChunk) {
-    return Promise.resolve()
-  }
-
   if (hydrationPromise && !options.startFromChunk) {
     return hydrationPromise
   }
 
-  hydrationPromise = runHydration(options)
+  hydrationPromise = (async () => {
+    if (hydrationSucceeded && !options.startFromChunk) {
+      const manifest = await getManifest()
+      const existingMeta = await db.hydrationMeta.get(HYDRATION_META_ID)
+
+      if (
+        existingMeta &&
+        (await isHydrationComplete(existingMeta, manifest))
+      ) {
+        markHydrationComplete(existingMeta, manifest)
+        return
+      }
+
+      resetHydrationProgressState()
+    }
+
+    await runHydration(options)
+  })()
+
   return hydrationPromise
 }
 
@@ -106,12 +153,13 @@ async function runHydration(options: HydrateDatabaseOptions): Promise<void> {
   const manifest = await getManifest()
   const existingMeta = await db.hydrationMeta.get(HYDRATION_META_ID)
 
-  if (
-    existingMeta?.version === manifest.version &&
-    !options.startFromChunk
-  ) {
-    hydrationSucceeded = true
-    return
+  if (!options.startFromChunk && existingMeta) {
+    if (await isHydrationComplete(existingMeta, manifest)) {
+      markHydrationComplete(existingMeta, manifest)
+      return
+    }
+
+    resetHydrationProgressState()
   }
 
   const isResume = (options.startFromChunk ?? 0) > 0 || lastCompletedChunk > 0
@@ -154,6 +202,8 @@ async function runHydration(options: HydrateDatabaseOptions): Promise<void> {
   })
 
   hydrationSucceeded = true
+  recordsLoaded = manifest.totalRecords
+  lastCompletedChunk = getMaxChunkNumber(manifest.chunks)
 }
 
 async function bulkAddInBatches(records: VulnerabilityRecord[]): Promise<void> {

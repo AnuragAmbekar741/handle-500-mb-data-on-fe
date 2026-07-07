@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto"
 
+import { computeCriticalScore } from "../../src/lib/findings/compute-critical-score"
 import type {
   KaiStatus,
   Owner,
@@ -43,6 +44,7 @@ export type RawVulnerability = {
 export type RawImage = {
   name?: string
   version?: string
+  exposed?: boolean
   metadata?: RawImageMetadata
   vulnerabilities?: RawVulnerability[]
 }
@@ -66,6 +68,7 @@ export type FindingContext = {
   repoName: string
   imageName: string
   imageVersion: string
+  exposed: boolean
   vulnerability: RawVulnerability
 }
 
@@ -81,7 +84,7 @@ export function buildCompositeKey(
   imageVersion: string,
   cve: string,
   packageName: string,
-  packageVersion: string,
+  packageVersion: string
 ): string {
   return `${groupName}:${repoName}:${imageVersion}:${cve}:${packageName}:${packageVersion}`
 }
@@ -122,7 +125,9 @@ export function parseSeverity(value: string | undefined): Severity {
   throw new Error(`Invalid severity: ${value ?? "(missing)"}`)
 }
 
-export function parseKaiStatus(value: string | undefined): KaiStatus | undefined {
+export function parseKaiStatus(
+  value: string | undefined
+): KaiStatus | undefined {
   if (value === MANUAL_NO_RISK || value === AI_NO_RISK) {
     return value
   }
@@ -147,7 +152,7 @@ export function affectedImageKey(
   repoName: string,
   imageName: string,
   imageVersion: string,
-  packageName: string,
+  packageName: string
 ): string {
   return `${groupName}:${repoName}:${imageName}:${imageVersion}:${packageName}`
 }
@@ -156,7 +161,7 @@ export function imageKey(
   groupName: string,
   repoName: string,
   imageName: string,
-  imageVersion: string,
+  imageVersion: string
 ): string {
   return `${groupName}:${repoName}:${imageName}:${imageVersion}`
 }
@@ -177,6 +182,7 @@ export function* iterateFindings(data: KaiData): Generator<FindingContext> {
             repoName,
             imageName,
             imageVersion,
+            exposed: image.exposed ?? false,
             vulnerability,
           }
         }
@@ -187,10 +193,16 @@ export function* iterateFindings(data: KaiData): Generator<FindingContext> {
 
 export function normalizeVulnerability(
   context: FindingContext,
-  compositeKey?: string,
+  compositeKey?: string
 ): VulnerabilityRecord {
-  const { groupName, repoName, imageName, imageVersion, vulnerability } =
-    context
+  const {
+    groupName,
+    repoName,
+    imageName,
+    imageVersion,
+    exposed,
+    vulnerability,
+  } = context
 
   const cve = vulnerability.cve
   const packageName = vulnerability.packageName
@@ -198,14 +210,14 @@ export function normalizeVulnerability(
 
   if (!cve || !packageName || !packageVersion) {
     throw new Error(
-      `Missing required fields for finding in ${groupName}/${repoName}/${imageVersion}`,
+      `Missing required fields for finding in ${groupName}/${repoName}/${imageVersion}`
     )
   }
 
   const published = parseDateToIso(vulnerability.published)
   if (!published) {
     throw new Error(
-      `Missing or invalid published date for ${cve} in ${groupName}/${repoName}/${imageVersion}`,
+      `Missing or invalid published date for ${cve} in ${groupName}/${repoName}/${imageVersion}`
     )
   }
 
@@ -217,10 +229,10 @@ export function normalizeVulnerability(
       imageVersion,
       cve,
       packageName,
-      packageVersion,
+      packageVersion
     )
 
-  const record: VulnerabilityRecord = {
+  const record: Omit<VulnerabilityRecord, "criticalScore" | "displayOrder"> = {
     id: hashFindingId(resolvedCompositeKey),
     cve,
     severity: parseSeverity(vulnerability.severity),
@@ -237,6 +249,7 @@ export function normalizeVulnerability(
     repoName,
     imageName,
     imageVersion,
+    exposed,
   }
 
   const kaiStatus = parseKaiStatus(vulnerability.kaiStatus)
@@ -249,10 +262,21 @@ export function normalizeVulnerability(
     record.fixDate = fixDate
   }
 
-  return record
+  const withScoreFields: VulnerabilityRecord = {
+    ...record,
+    criticalScore: 0,
+    displayOrder: 0,
+  }
+
+  return {
+    ...withScoreFields,
+    criticalScore: computeCriticalScore(withScoreFields),
+  }
 }
 
-export function flattenVulnerabilityRecords(data: KaiData): VulnerabilityRecord[] {
+export function flattenVulnerabilityRecords(
+  data: KaiData
+): VulnerabilityRecord[] {
   return [...iterateNormalizedFindings(data)].map(({ record }) => record)
 }
 
@@ -270,7 +294,7 @@ export function* iterateNormalizedFindings(data: KaiData): Generator<{
       imageVersion,
       vulnerability.cve ?? "",
       vulnerability.packageName ?? "",
-      vulnerability.packageVersion ?? "",
+      vulnerability.packageVersion ?? ""
     )
 
     const occurrence = compositeCounts.get(baseComposite) ?? 0
@@ -296,7 +320,7 @@ export function validateImageMetadata(data: KaiData): void {
         if (totalVulns !== undefined) {
           assert(
             totalVulns === vulnerabilities.length,
-            `metadata.totalVulns (${totalVulns}) !== vulnerabilities.length (${vulnerabilities.length}) for image ${image.name ?? "unknown"}`,
+            `metadata.totalVulns (${totalVulns}) !== vulnerabilities.length (${vulnerabilities.length}) for image ${image.name ?? "unknown"}`
           )
         }
       }
@@ -314,7 +338,9 @@ export type FindingStats = {
   untriaged: number
 }
 
-export function collectFindingStats(records: VulnerabilityRecord[]): FindingStats {
+export function collectFindingStats(
+  records: VulnerabilityRecord[]
+): FindingStats {
   const ids = new Set<string>()
   const cves = new Set<string>()
   const severity: Record<Severity, number> = {
@@ -378,11 +404,11 @@ export const FULL_DATASET_TOTALS: ExpectedDatasetTotals = {
 
 export function validateFindingStats(
   stats: FindingStats,
-  expected?: ExpectedDatasetTotals,
+  expected?: ExpectedDatasetTotals
 ): void {
   assert(
     stats.totalRecords === stats.uniqueIds,
-    `Duplicate finding ids detected (${stats.totalRecords} records, ${stats.uniqueIds} unique ids)`,
+    `Duplicate finding ids detected (${stats.totalRecords} records, ${stats.uniqueIds} unique ids)`
   )
 
   const severitySum =
@@ -393,41 +419,42 @@ export function validateFindingStats(
 
   assert(
     severitySum === stats.totalRecords,
-    `Severity sum (${severitySum}) must equal total records (${stats.totalRecords})`,
+    `Severity sum (${severitySum}) must equal total records (${stats.totalRecords})`
   )
 
   assert(
-    stats.manualNorisk + stats.aiNorisk + stats.untriaged === stats.totalRecords,
-    `kaiStatus breakdown must sum to total records`,
+    stats.manualNorisk + stats.aiNorisk + stats.untriaged ===
+      stats.totalRecords,
+    `kaiStatus breakdown must sum to total records`
   )
 
   if (!expected) return
 
   assert(
     stats.totalRecords === expected.totalRecords,
-    `totalRecords must be ${expected.totalRecords} (got ${stats.totalRecords})`,
+    `totalRecords must be ${expected.totalRecords} (got ${stats.totalRecords})`
   )
   assert(
     stats.uniqueCves === expected.uniqueCves,
-    `uniqueCves must be ${expected.uniqueCves} (got ${stats.uniqueCves})`,
+    `uniqueCves must be ${expected.uniqueCves} (got ${stats.uniqueCves})`
   )
   assert(
     stats.manualNorisk === expected.manualNorisk,
-    `manualNorisk must be ${expected.manualNorisk} (got ${stats.manualNorisk})`,
+    `manualNorisk must be ${expected.manualNorisk} (got ${stats.manualNorisk})`
   )
   assert(
     stats.aiNorisk === expected.aiNorisk,
-    `aiNorisk must be ${expected.aiNorisk} (got ${stats.aiNorisk})`,
+    `aiNorisk must be ${expected.aiNorisk} (got ${stats.aiNorisk})`
   )
   assert(
     stats.untriaged === expected.untriaged,
-    `untriaged must be ${expected.untriaged} (got ${stats.untriaged})`,
+    `untriaged must be ${expected.untriaged} (got ${stats.untriaged})`
   )
 
   for (const severity of ["critical", "high", "medium", "low"] as Severity[]) {
     assert(
       stats.severity[severity] === expected.severity[severity],
-      `${severity} count must be ${expected.severity[severity]} (got ${stats.severity[severity]})`,
+      `${severity} count must be ${expected.severity[severity]} (got ${stats.severity[severity]})`
     )
   }
 }
