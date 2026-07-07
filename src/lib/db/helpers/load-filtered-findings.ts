@@ -26,7 +26,7 @@ export function isDefaultFindingsView({
   )
 }
 
-export async function loadFilteredSortTuples(
+async function loadFilteredSortTuples(
   filters: FindingsFiltersValue,
   search: string,
   analysisExclusions: AnalysisExclusions

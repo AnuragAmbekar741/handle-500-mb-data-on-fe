@@ -1,9 +1,14 @@
 import { isMostCritical } from "@/lib/findings/compute-critical-score"
-import { CRITICAL_SCORE_THRESHOLD } from "@/lib/findings/critical-score-thresholds"
 import type { FindingsSortTuple } from "@/lib/db/helpers/findings-sort-tuple"
 import type { VulnerabilityRecord } from "@/types/vulnerability/vulnerability"
 
-export type ScoredFinding = {
+type CriticalSortKey = {
+  criticalScore: number
+  published: string
+  id: string
+}
+
+type ScoredFinding = {
   record: VulnerabilityRecord
   score: number
 }
@@ -12,9 +17,9 @@ function comparePublishedDesc(left: string, right: string): number {
   return right.localeCompare(left)
 }
 
-function compareCriticalTuples(
-  left: FindingsSortTuple,
-  right: FindingsSortTuple
+function compareCriticalItems<T extends CriticalSortKey>(
+  left: T,
+  right: T
 ): number {
   if (right.criticalScore !== left.criticalScore) {
     return right.criticalScore - left.criticalScore
@@ -23,56 +28,41 @@ function compareCriticalTuples(
   return comparePublishedDesc(left.published, right.published)
 }
 
-function getRecordScore(record: VulnerabilityRecord): number {
-  return record.criticalScore
-}
+function partitionAndSortByCriticalScore<T extends CriticalSortKey>(
+  items: T[]
+): T[] {
+  const critical = items
+    .filter((item) => isMostCritical(item.criticalScore))
+    .sort(compareCriticalItems)
+  const rest = items
+    .filter((item) => !isMostCritical(item.criticalScore))
+    .sort((left, right) => comparePublishedDesc(left.published, right.published))
 
-function compareCriticalFindings(
-  left: ScoredFinding,
-  right: ScoredFinding
-): number {
-  if (right.score !== left.score) {
-    return right.score - left.score
-  }
-
-  return comparePublishedDesc(left.record.published, right.record.published)
+  return [...critical, ...rest]
 }
 
 export function sortFindingsByCriticalScore(
   records: VulnerabilityRecord[]
 ): ScoredFinding[] {
-  const scored = records.map((record) => ({
-    record,
-    score: getRecordScore(record),
+  const sorted = partitionAndSortByCriticalScore(
+    records.map((record) => ({
+      id: record.id,
+      criticalScore: record.criticalScore,
+      published: record.published,
+      record,
+    }))
+  )
+
+  return sorted.map((item) => ({
+    record: item.record,
+    score: item.criticalScore,
   }))
-
-  const critical = scored
-    .filter((item) => isMostCritical(item.score))
-    .sort(compareCriticalFindings)
-  const rest = scored
-    .filter((item) => !isMostCritical(item.score))
-    .sort((left, right) =>
-      comparePublishedDesc(left.record.published, right.record.published)
-    )
-
-  return [...critical, ...rest]
-}
-
-export function getSortedRecordIds(records: VulnerabilityRecord[]): string[] {
-  return sortFindingsByCriticalScore(records).map((item) => item.record.id)
 }
 
 export function sortFindingsSortTuples(
   tuples: FindingsSortTuple[]
 ): FindingsSortTuple[] {
-  const critical = tuples
-    .filter((tuple) => isMostCritical(tuple.criticalScore))
-    .sort(compareCriticalTuples)
-  const rest = tuples
-    .filter((tuple) => !isMostCritical(tuple.criticalScore))
-    .sort((left, right) => comparePublishedDesc(left.published, right.published))
-
-  return [...critical, ...rest]
+  return partitionAndSortByCriticalScore(tuples)
 }
 
 export function getSortedIdsFromTuples(tuples: FindingsSortTuple[]): string[] {
@@ -83,6 +73,6 @@ export function getCriticalRecordIdsOnPage(
   records: VulnerabilityRecord[]
 ): string[] {
   return records
-    .filter((record) => record.criticalScore >= CRITICAL_SCORE_THRESHOLD)
+    .filter((record) => isMostCritical(record.criticalScore))
     .map((record) => record.id)
 }

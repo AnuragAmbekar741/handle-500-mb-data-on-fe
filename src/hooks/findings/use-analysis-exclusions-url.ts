@@ -1,12 +1,8 @@
 import { useCallback } from "react"
 import { useSearchParams } from "react-router-dom"
 
-import {
-  parseAnalysisExclusionsFromSearchParams,
-  parseFindingsFiltersFromSearchParams,
-  parseFindingsSearchFromSearchParams,
-  serializeFindingsUrlState,
-} from "@/lib/findings-filter-url"
+import { buildFindingsUrlParams } from "@/hooks/findings/helpers/update-findings-url-params"
+import { parseAnalysisExclusionsFromSearchParams } from "@/lib/findings-filter-url"
 import type { AnalysisExclusions } from "@/types/findings-filter"
 
 export function useAnalysisExclusionsUrl(): [
@@ -19,11 +15,10 @@ export function useAnalysisExclusionsUrl(): [
 
   const setAnalysisExclusions = useCallback(
     (next: AnalysisExclusions) => {
-      const filters = parseFindingsFiltersFromSearchParams(searchParams)
-      const search = parseFindingsSearchFromSearchParams(searchParams)
-      setSearchParams(serializeFindingsUrlState(filters, search, next), {
-        replace: true,
-      })
+      setSearchParams(
+        buildFindingsUrlParams(searchParams, { analysisExclusions: next }),
+        { replace: true }
+      )
     },
     [searchParams, setSearchParams]
   )

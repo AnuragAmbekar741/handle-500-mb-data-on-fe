@@ -3,10 +3,12 @@ import type {
   FindingsFiltersValue,
   KaiStatusFilter,
 } from "@/types/findings-filter"
-import type {
-  KaiStatus,
-  VulnerabilityRecord,
-} from "@/types/vulnerability/vulnerability"
+import {
+  KAI_STATUS_AI_NO_RISK,
+  KAI_STATUS_MANUAL_NO_RISK,
+  type KaiStatus,
+} from "@/types/vulnerability/kai-status"
+import type { VulnerabilityRecord } from "@/types/vulnerability/vulnerability"
 
 export function hasActiveFindingsFilters(
   filters: FindingsFiltersValue
@@ -33,11 +35,11 @@ export function matchesAnalysisExclusions(
   record: VulnerabilityRecord,
   exclusions: AnalysisExclusions
 ): boolean {
-  if (exclusions.excludeManual && record.kaiStatus === "invalid - norisk") {
+  if (exclusions.excludeManual && record.kaiStatus === KAI_STATUS_MANUAL_NO_RISK) {
     return false
   }
 
-  if (exclusions.excludeAi && record.kaiStatus === "ai-invalid-norisk") {
+  if (exclusions.excludeAi && record.kaiStatus === KAI_STATUS_AI_NO_RISK) {
     return false
   }
 
@@ -49,9 +51,9 @@ export function mapKaiStatusFilterToDb(
 ): KaiStatus | undefined {
   switch (value) {
     case "manual-norisk":
-      return "invalid - norisk"
+      return KAI_STATUS_MANUAL_NO_RISK
     case "ai-norisk":
-      return "ai-invalid-norisk"
+      return KAI_STATUS_AI_NO_RISK
     case "untriaged":
       return undefined
   }

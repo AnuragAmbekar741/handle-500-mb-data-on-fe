@@ -7,6 +7,10 @@ import type {
 } from "@/types/findings-filter"
 import { EMPTY_ANALYSIS_EXCLUSIONS } from "@/types/findings-filter"
 import type { Owner, Severity } from "@/types/vulnerability/vulnerability"
+import {
+  VALID_PACKAGE_TYPES,
+  VALID_RISK_FACTORS,
+} from "@/lib/findings/filter-allowlists"
 
 const ARRAY_FILTER_PARAM_KEYS = [
   "severity",
@@ -34,32 +38,6 @@ const VALID_KAI_STATUS = new Set<KaiStatusFilter>([
 const VALID_FIX_STATUS = new Set<FixStatusFilter>(["open", "fixed"])
 
 const VALID_OWNERS = new Set<Owner>(["system", "user"])
-
-const VALID_RISK_FACTORS = new Set([
-  "Exploit exists - in the wild",
-  "Exploit exists - POC",
-  "Remote execution",
-  "Attack vector: network",
-  "Package in use",
-  "Has fix",
-  "Recent vulnerability",
-  "High severity",
-  "Attack complexity: low",
-  "Remote code execution",
-  "Privilege escalation",
-  "Network exposure",
-  "Dependency chain",
-])
-
-const VALID_PACKAGE_TYPES = new Set([
-  "jar",
-  "npm",
-  "deb",
-  "rpm",
-  "go",
-  "python",
-  "gem",
-])
 
 function parseCommaSeparated(value: string): string[] {
   return value
@@ -234,14 +212,4 @@ export function serializeFindingsUrlState(
   serializeAnalysisExclusionsToSearchParams(analysisExclusions, params)
 
   return params
-}
-
-export function serializeFindingsUrlStateFromParts(
-  state: FindingsUrlState
-): URLSearchParams {
-  return serializeFindingsUrlState(
-    state.filters,
-    state.search,
-    state.analysisExclusions
-  )
 }
