@@ -17,6 +17,7 @@ export default defineConfig({
       "scripts/__tests__/**/*.test.ts",
       "src/lib/**/__tests__/**/*.test.ts",
       "src/components/**/__tests__/**/*.test.ts",
+      "src/hooks/**/__tests__/**/*.test.ts",
     ],
   },
 })

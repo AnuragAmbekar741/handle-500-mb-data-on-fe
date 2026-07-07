@@ -8,9 +8,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { useDebounce } from "@/hooks/app-hooks/use-debounce"
 import { cn } from "@/lib/cn"
-
-const SEARCH_DEBOUNCE_MS = 300
 
 type FindingsSearchProps = {
   value: string
@@ -26,20 +25,20 @@ export function FindingsSearch({
   className,
 }: FindingsSearchProps) {
   const [inputValue, setInputValue] = useState(value)
+  const [prevValue, setPrevValue] = useState(value)
 
-  useEffect(() => {
+  if (value !== prevValue) {
+    setPrevValue(value)
     setInputValue(value)
-  }, [value])
+  }
+
+  const debouncedInput = useDebounce(inputValue)
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      if (inputValue !== value) {
-        onChange(inputValue)
-      }
-    }, SEARCH_DEBOUNCE_MS)
-
-    return () => window.clearTimeout(timer)
-  }, [inputValue, onChange, value])
+    if (debouncedInput !== value && debouncedInput === inputValue) {
+      onChange(debouncedInput)
+    }
+  }, [debouncedInput, inputValue, value, onChange])
 
   function handleClear() {
     setInputValue("")
