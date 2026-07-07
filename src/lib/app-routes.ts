@@ -1,4 +1,4 @@
-import { BarChart3, GitCompare, ListChecks, Settings, type LucideIcon } from "lucide-react"
+import { BarChart3, GitCompare, ListChecks, type LucideIcon } from "lucide-react"
 
 export type AppRouteSection = "main" | "footer"
 
@@ -13,7 +13,6 @@ export const appRoutes: AppRoute[] = [
   { title: "Analytics", path: "/analytics", icon: BarChart3, section: "main" },
   { title: "Findings", path: "/findings", icon: ListChecks, section: "main" },
   { title: "Compare", path: "/compare", icon: GitCompare, section: "main" },
-  { title: "Settings", path: "/settings", icon: Settings, section: "footer" },
 ]
 
 export function getRouteByPathname(pathname: string): AppRoute | undefined {

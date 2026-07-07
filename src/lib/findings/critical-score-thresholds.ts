@@ -12,6 +12,7 @@ export const SEVERITY_SCORE: Record<
   low: 5,
 }
 
+// Scoring subset of FINDINGS_RISK_FACTORS in filter-allowlists.ts (8 of 12).
 export const CRITICAL_RISK_FACTOR_SCORES = {
   "Exploit exists - in the wild": 15,
   "Exploit exists - POC": 10,
@@ -23,5 +24,3 @@ export const CRITICAL_RISK_FACTOR_SCORES = {
 } as const
 
 export const EXPOSED_SCORE = 8
-
-export type CriticalRiskFactor = keyof typeof CRITICAL_RISK_FACTOR_SCORES

@@ -54,29 +54,33 @@ export function AppSidebar() {
           ))}
         </SidebarMenu>
       </SidebarContent>
-      <Separator className="bg-hairline" />
-      <SidebarFooter
-        className={cn(
-          "gap-0 border-t-0 p-[var(--space-sm)]",
-          collapsedSectionPaddingClass
-        )}
-      >
-        <SidebarMenu className={collapsedMenuClass}>
-          {footerRoutes.map((route) => (
-            <SidebarMenuItem key={route.path}>
-              <SidebarMenuButton
-                render={<NavLink to={route.path} />}
-                isActive={pathname === route.path}
-                tooltip={route.title}
-                className={cn(isCollapsed && "justify-center")}
-              >
-                <route.icon />
-                {!isCollapsed && <span>{route.title}</span>}
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
-        </SidebarMenu>
-      </SidebarFooter>
+      {footerRoutes.length > 0 && (
+        <>
+          <Separator className="bg-hairline" />
+          <SidebarFooter
+            className={cn(
+              "gap-0 border-t-0 p-[var(--space-sm)]",
+              collapsedSectionPaddingClass
+            )}
+          >
+            <SidebarMenu className={collapsedMenuClass}>
+              {footerRoutes.map((route) => (
+                <SidebarMenuItem key={route.path}>
+                  <SidebarMenuButton
+                    render={<NavLink to={route.path} />}
+                    isActive={pathname === route.path}
+                    tooltip={route.title}
+                    className={cn(isCollapsed && "justify-center")}
+                  >
+                    <route.icon />
+                    {!isCollapsed && <span>{route.title}</span>}
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarFooter>
+        </>
+      )}
       <SidebarRail />
     </Sidebar>
   )

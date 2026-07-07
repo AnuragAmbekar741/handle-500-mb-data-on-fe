@@ -1,27 +1,26 @@
 import { useQueryClient } from "@tanstack/react-query"
 import { useCallback, useEffect, useRef, useState } from "react"
 
-import {
-  getHydrationResumeState,
-  hydrateDatabase,
-  resetHydrationForRetry,
-  type HydrationStatus,
-} from "@/lib/db/hydrate"
+import { hydrateDatabase, type HydrationStatus } from "@/lib/db/hydrate"
 import type { VulnerabilityRecord } from "@/types/vulnerability/vulnerability"
 
 const FINDINGS_INVALIDATE_MS = 750
 
+type UseHydrationStatusOptions = {
+  totalRecords?: number
+  isDefaultView?: boolean
+  isFindingsSettled?: boolean
+}
+
 export function useHydrationStatus(
-  seedRecords: VulnerabilityRecord[] | undefined
+  seedRecords: VulnerabilityRecord[] | undefined,
+  options?: UseHydrationStatusOptions
 ) {
   const queryClient = useQueryClient()
   const [status, setStatus] = useState<HydrationStatus>("idle")
   const [recordsLoaded, setRecordsLoaded] = useState(0)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const seedRef = useRef(seedRecords)
-  const runHydrationRef = useRef<
-    (startFromChunk?: number) => Promise<void>
-  >(async () => {})
   const invalidateTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null
   )
@@ -49,50 +48,32 @@ export function useHydrationStatus(
     }
   }, [])
 
-  const resumeHydration = useCallback(() => {
-    resetHydrationForRetry()
-    const { lastCompletedChunk } = getHydrationResumeState()
-    const resumeFrom =
-      lastCompletedChunk > 0 ? lastCompletedChunk + 1 : undefined
-    void runHydrationRef.current(resumeFrom)
-  }, [])
+  const runHydration = useCallback(async () => {
+    setStatus("hydrating")
+    setErrorMessage(null)
 
-  const runHydration = useCallback(
-    async (startFromChunk?: number) => {
-      setStatus("hydrating")
-      setErrorMessage(null)
+    try {
+      await hydrateDatabase({
+        seedRecords: seedRef.current,
+        onProgress: (progress) => {
+          setRecordsLoaded(progress.recordsLoaded)
+          scheduleFindingsInvalidation()
+        },
+      })
 
-      try {
-        const skipSeed = (startFromChunk ?? 0) > 1
-
-        await hydrateDatabase({
-          seedRecords: skipSeed ? undefined : seedRef.current,
-          startFromChunk,
-          onProgress: (progress) => {
-            setRecordsLoaded(progress.recordsLoaded)
-            scheduleFindingsInvalidation()
-          },
-        })
-
-        void queryClient.invalidateQueries({ queryKey: ["findings"] })
-        setStatus("ready")
-      } catch (error) {
-        setStatus("error")
-        setErrorMessage(
-          error instanceof Error ? error.message : "Hydration failed"
-        )
-      }
-    },
-    [queryClient, scheduleFindingsInvalidation]
-  )
-
-  useEffect(() => {
-    runHydrationRef.current = runHydration
-  }, [runHydration])
+      void queryClient.invalidateQueries({ queryKey: ["findings"] })
+      setStatus("ready")
+    } catch (error) {
+      setStatus("error")
+      setErrorMessage(
+        error instanceof Error ? error.message : "Hydration failed"
+      )
+    }
+  }, [queryClient, scheduleFindingsInvalidation])
 
   const retry = useCallback(() => {
-    resumeHydration()
-  }, [resumeHydration])
+    window.location.reload()
+  }, [])
 
   useEffect(() => {
     if (!seedRecords?.length) {
@@ -101,6 +82,32 @@ export function useHydrationStatus(
 
     void runHydration()
   }, [seedRecords, runHydration])
+
+  useEffect(() => {
+    if (status !== "ready") {
+      return
+    }
+    if (!options?.isDefaultView) {
+      return
+    }
+    if (options?.totalRecords !== 0) {
+      return
+    }
+    if (!options?.isFindingsSettled) {
+      return
+    }
+    if (!seedRecords?.length) {
+      return
+    }
+
+    window.location.reload()
+  }, [
+    status,
+    options?.totalRecords,
+    options?.isDefaultView,
+    options?.isFindingsSettled,
+    seedRecords,
+  ])
 
   return { status, retry, recordsLoaded, errorMessage }
 }

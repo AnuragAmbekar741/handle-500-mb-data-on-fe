@@ -16,6 +16,7 @@ import { useFindingsQuery } from "@/hooks/findings/use-findings-query"
 import { useFindingsSearchUrl } from "@/hooks/findings/use-findings-search-url"
 import { useHydrationStatus } from "@/hooks/findings/use-hydration-status"
 import { useChunkPreviewQuery } from "@/hooks/vul/use-get-vul-chunk"
+import { isDefaultFindingsView } from "@/lib/db/findings"
 import { hasActiveAnalysisExclusions } from "@/lib/db/helpers/matches-findings-filters"
 import { hasActiveSearchQuery } from "@/lib/db/helpers/matches-text-search"
 import { PageLayout } from "@/layout/PageLayout"
@@ -34,12 +35,6 @@ export default function FindingsPage() {
     isError,
     refetch,
   } = useChunkPreviewQuery()
-  const {
-    status: hydrationStatus,
-    retry,
-    recordsLoaded,
-    errorMessage,
-  } = useHydrationStatus(seedRecords)
 
   const findingsEnabled = !isSeedLoading && !isError
   const {
@@ -54,6 +49,29 @@ export default function FindingsPage() {
     analysisExclusions,
     findingsEnabled
   )
+
+  const records = data?.records ?? []
+  const totalRecords = data?.totalRecords ?? 0
+  const criticalRecordIds = data?.criticalRecordIds ?? []
+  const isDefaultView = isDefaultFindingsView({
+    filters,
+    search,
+    analysisExclusions,
+  })
+  const isFindingsSettled =
+    findingsEnabled && !isFindingsLoading && !isFindingsFetching
+
+  const {
+    status: hydrationStatus,
+    retry,
+    recordsLoaded,
+    errorMessage,
+  } = useHydrationStatus(seedRecords, {
+    totalRecords,
+    isDefaultView,
+    isFindingsSettled,
+  })
+
   const { data: baselineCount, isLoading: isBaselineCountLoading } =
     useFindingsBaselineCount(
       filters,
@@ -61,9 +79,6 @@ export default function FindingsPage() {
       findingsEnabled && hasActiveAnalysisExclusions(analysisExclusions)
     )
 
-  const records = data?.records ?? []
-  const totalRecords = data?.totalRecords ?? 0
-  const criticalRecordIds = data?.criticalRecordIds ?? []
   const isHydrating =
     hydrationStatus === "idle" || hydrationStatus === "hydrating"
   const hasActiveFilters = !isFiltersEmpty(filters)

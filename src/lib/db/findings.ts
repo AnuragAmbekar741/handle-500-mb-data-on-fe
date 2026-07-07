@@ -31,10 +31,6 @@ export type FindingsPageResult = {
   criticalRecordIds: string[]
 }
 
-export async function getFindingsCount(): Promise<number> {
-  return db.findings.count()
-}
-
 export async function getFindingsFilteredCount({
   filters = EMPTY_FINDINGS_FILTERS,
   search = "",

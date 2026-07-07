@@ -12,7 +12,7 @@ import {
 import type { FindingsQueryParams } from "@/lib/db/findings"
 import type { VulnerabilityRecord } from "@/types/vulnerability/vulnerability"
 
-export async function loadFilteredFindingsPage({
+async function loadFilteredFindingsPage({
   page,
   pageSize,
   filters = EMPTY_FINDINGS_FILTERS,

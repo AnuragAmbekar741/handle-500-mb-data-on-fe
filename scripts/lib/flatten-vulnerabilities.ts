@@ -1,15 +1,21 @@
 import { createHash } from "node:crypto"
 
 import { computeCriticalScore } from "../../src/lib/findings/compute-critical-score"
+import {
+  KAI_STATUS_AI_NO_RISK,
+  KAI_STATUS_MANUAL_NO_RISK,
+  type KaiStatus,
+} from "../../src/types/vulnerability/kai-status"
 import type {
-  KaiStatus,
   Owner,
   Severity,
   VulnerabilityRecord,
 } from "../../src/types/vulnerability/vulnerability"
 
-export const MANUAL_NO_RISK = "invalid - norisk"
-export const AI_NO_RISK = "ai-invalid-norisk"
+export {
+  KAI_STATUS_MANUAL_NO_RISK as MANUAL_NO_RISK,
+  KAI_STATUS_AI_NO_RISK as AI_NO_RISK,
+} from "../../src/types/vulnerability/kai-status"
 export const LAYER_TIME_SENTINEL = "1970-01-01 00:00:00"
 
 export const SEVERITY_RANK: Record<Severity, number> = {
@@ -128,7 +134,7 @@ export function parseSeverity(value: string | undefined): Severity {
 export function parseKaiStatus(
   value: string | undefined
 ): KaiStatus | undefined {
-  if (value === MANUAL_NO_RISK || value === AI_NO_RISK) {
+  if (value === KAI_STATUS_MANUAL_NO_RISK || value === KAI_STATUS_AI_NO_RISK) {
     return value
   }
 
@@ -359,9 +365,9 @@ export function collectFindingStats(
     cves.add(record.cve)
     severity[record.severity] += 1
 
-    if (record.kaiStatus === MANUAL_NO_RISK) {
+    if (record.kaiStatus === KAI_STATUS_MANUAL_NO_RISK) {
       manualNorisk += 1
-    } else if (record.kaiStatus === AI_NO_RISK) {
+    } else if (record.kaiStatus === KAI_STATUS_AI_NO_RISK) {
       aiNorisk += 1
     } else {
       untriaged += 1

@@ -12,6 +12,10 @@ import {
 
 import { getPublishedYearOptions } from "@/components/filter/helpers/published-year-options"
 import {
+  FINDINGS_PACKAGE_TYPES,
+  FINDINGS_RISK_FACTORS,
+} from "@/lib/findings/filter-allowlists"
+import {
   KAI_STATUS_LABELS,
   SEVERITY_CONFIG,
   UNTRIAGED_KAI_STATUS_LABEL,
@@ -65,32 +69,6 @@ export const FILTER_CATEGORY_ICONS: Record<FilterCategoryId, LucideIcon> = {
 
 const SEVERITY_ORDER: Severity[] = ["critical", "high", "medium", "low"]
 
-const MOCK_RISK_FACTORS = [
-  "Exploit exists - in the wild",
-  "Exploit exists - POC",
-  "Remote execution",
-  "Attack vector: network",
-  "Package in use",
-  "Has fix",
-  "Recent vulnerability",
-  "High severity",
-  "Attack complexity: low",
-  "Remote code execution",
-  "Privilege escalation",
-  "Network exposure",
-  "Dependency chain",
-] as const
-
-const MOCK_PACKAGE_TYPES = [
-  "jar",
-  "npm",
-  "deb",
-  "rpm",
-  "go",
-  "python",
-  "gem",
-] as const
-
 export const FILTER_CATEGORIES: FilterCategoryConfig[] = [
   {
     id: "severity",
@@ -124,7 +102,7 @@ export const FILTER_CATEGORIES: FilterCategoryConfig[] = [
     id: "riskFactors",
     panel: "checkbox",
     label: "Risk factor",
-    options: MOCK_RISK_FACTORS.map((factor) => ({
+    options: FINDINGS_RISK_FACTORS.map((factor) => ({
       value: factor,
       label: factor,
     })),
@@ -151,7 +129,7 @@ export const FILTER_CATEGORIES: FilterCategoryConfig[] = [
     id: "packageType",
     panel: "checkbox",
     label: "Package type",
-    options: MOCK_PACKAGE_TYPES.map((packageType) => ({
+    options: FINDINGS_PACKAGE_TYPES.map((packageType) => ({
       value: packageType,
       label: packageType,
     })),
