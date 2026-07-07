@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest"
 
 import {
   parseFindingsFiltersFromSearchParams,
+  parseFindingsSearchFromSearchParams,
   serializeFindingsFiltersToSearchParams,
+  serializeFindingsUrlState,
 } from "@/lib/findings-filter-url"
 import { EMPTY_FINDINGS_FILTERS, type FindingsFiltersValue } from "@/types/findings-filter"
 
@@ -105,5 +107,49 @@ describe("findings-filter-url", () => {
     expect(parseFindingsFiltersFromSearchParams(new URLSearchParams())).toEqual(
       EMPTY_FINDINGS_FILTERS
     )
+  })
+
+  it("parses search query from q param", () => {
+    const params = new URLSearchParams("q=python3.9")
+
+    expect(parseFindingsSearchFromSearchParams(params)).toBe("python3.9")
+  })
+
+  it("serializes search query with filters", () => {
+    const params = serializeFindingsUrlState(
+      {
+        ...EMPTY_FINDINGS_FILTERS,
+        severity: ["high"],
+      },
+      "python3.9"
+    )
+
+    expect(params.toString()).toBe("severity=high&q=python3.9")
+  })
+
+  it("omits empty search query from serialized URL state", () => {
+    const params = serializeFindingsUrlState(
+      {
+        ...EMPTY_FINDINGS_FILTERS,
+        severity: ["high"],
+      },
+      "   "
+    )
+
+    expect(params.toString()).toBe("severity=high")
+  })
+
+  it("round-trips filters and search through parse and serialize", () => {
+    const filters = {
+      ...EMPTY_FINDINGS_FILTERS,
+      severity: ["critical"],
+      owner: ["system"],
+    } satisfies FindingsFiltersValue
+    const search = "registry.io"
+
+    const serialized = serializeFindingsUrlState(filters, search)
+
+    expect(parseFindingsFiltersFromSearchParams(serialized)).toEqual(filters)
+    expect(parseFindingsSearchFromSearchParams(serialized)).toBe(search)
   })
 })

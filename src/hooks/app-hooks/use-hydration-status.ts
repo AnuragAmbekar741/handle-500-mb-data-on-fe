@@ -1,19 +1,13 @@
 import { useQueryClient } from "@tanstack/react-query"
 import { useCallback, useEffect, useRef, useState } from "react"
-import { toast } from "sonner"
 
 import {
   getHydrationResumeState,
   hydrateDatabase,
-  HYDRATION_TOAST_ID,
   resetHydrationForRetry,
   type HydrationStatus,
 } from "@/lib/db/hydrate"
 import type { VulnerabilityRecord } from "@/types/vulnerability/vulnerability"
-
-function formatProgressMessage(recordsLoaded: number): string {
-  return `Loading findings  (${recordsLoaded.toLocaleString()} records)`
-}
 
 const FINDINGS_INVALIDATE_MS = 750
 
@@ -22,6 +16,8 @@ export function useHydrationStatus(
 ) {
   const queryClient = useQueryClient()
   const [status, setStatus] = useState<HydrationStatus>("idle")
+  const [recordsLoaded, setRecordsLoaded] = useState(0)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const seedRef = useRef(seedRecords)
   const runHydrationRef = useRef<
     (startFromChunk?: number) => Promise<void>
@@ -64,6 +60,7 @@ export function useHydrationStatus(
   const runHydration = useCallback(
     async (startFromChunk?: number) => {
       setStatus("hydrating")
+      setErrorMessage(null)
 
       try {
         const skipSeed = (startFromChunk ?? 0) > 1
@@ -72,31 +69,21 @@ export function useHydrationStatus(
           seedRecords: skipSeed ? undefined : seedRef.current,
           startFromChunk,
           onProgress: (progress) => {
-            toast.loading(formatProgressMessage(progress.recordsLoaded), {
-              id: HYDRATION_TOAST_ID,
-            })
+            setRecordsLoaded(progress.recordsLoaded)
             scheduleFindingsInvalidation()
           },
         })
 
         void queryClient.invalidateQueries({ queryKey: ["findings"] })
         setStatus("ready")
-        toast.success("Findings loaded", { id: HYDRATION_TOAST_ID })
       } catch (error) {
         setStatus("error")
-        const message =
+        setErrorMessage(
           error instanceof Error ? error.message : "Hydration failed"
-
-        toast.error(message, {
-          id: HYDRATION_TOAST_ID,
-          action: {
-            label: "Retry",
-            onClick: resumeHydration,
-          },
-        })
+        )
       }
     },
-    [queryClient, resumeHydration, scheduleFindingsInvalidation]
+    [queryClient, scheduleFindingsInvalidation]
   )
 
   useEffect(() => {
@@ -115,5 +102,5 @@ export function useHydrationStatus(
     void runHydration()
   }, [seedRecords, runHydration])
 
-  return { status, retry }
+  return { status, retry, recordsLoaded, errorMessage }
 }

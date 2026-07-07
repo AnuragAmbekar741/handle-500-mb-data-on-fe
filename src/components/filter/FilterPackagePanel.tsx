@@ -1,5 +1,5 @@
 import { Search } from "lucide-react"
-import { useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 
 import { FilterOptionRow } from "@/components/filter/FilterOptionRow"
 import { getFilterCategorySectionLabel } from "@/components/filter/helpers/filter-config"
@@ -8,6 +8,7 @@ import {
   toggleFilterValue,
 } from "@/components/filter/helpers/toggle-filter-value"
 import { Input } from "@/components/ui/input"
+import { useDebounce } from "@/hooks/app-hooks/use-debounce"
 import { usePackageNameSearch } from "@/hooks/use-package-name-search"
 import type { FindingsFiltersValue } from "@/types/findings-filter"
 
@@ -21,15 +22,7 @@ export function FilterPackagePanel({
   onChange,
 }: FilterPackagePanelProps) {
   const [inputValue, setInputValue] = useState("")
-  const [debouncedQuery, setDebouncedQuery] = useState("")
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setDebouncedQuery(inputValue)
-    }, 300)
-
-    return () => window.clearTimeout(timer)
-  }, [inputValue])
+  const debouncedQuery = useDebounce(inputValue)
 
   const { data: searchResults = [], isFetching } = usePackageNameSearch(
     debouncedQuery

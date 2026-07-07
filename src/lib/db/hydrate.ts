@@ -10,7 +10,6 @@ import type {
 } from "@/types/vulnerability/vulnerability"
 
 export const HYDRATION_BATCH_SIZE = 1000
-export const HYDRATION_TOAST_ID = "hydration-progress"
 export const CHUNK_001_FILE = "chunk-001.ndjson"
 const VULNERABILITIES_BASE_URL = "/data/vulnerabilities/"
 

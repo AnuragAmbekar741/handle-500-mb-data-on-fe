@@ -21,6 +21,11 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { cn } from "@/lib/cn"
 import {
   EMPTY_FINDINGS_FILTERS,
@@ -32,9 +37,10 @@ type FilterProps = {
   value: FindingsFiltersValue
   onChange: (value: FindingsFiltersValue) => void
   className?: string
+  disabled?: boolean
 }
 
-export function Filter({ value, onChange, className }: FilterProps) {
+export function Filter({ value, onChange, className, disabled = false }: FilterProps) {
   const [activeCategoryId, setActiveCategoryId] = useState<FilterCategoryId>(
     FILTER_CATEGORIES[0]!.id
   )
@@ -42,24 +48,36 @@ export function Filter({ value, onChange, className }: FilterProps) {
   const activeCount = getActiveFilterCount(value)
   const activeCategory = getCategoryById(activeCategoryId)
 
+  const filterButton = (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      disabled={disabled}
+      className={cn(
+        "h-[34px] gap-[var(--space-xs)] border-hairline bg-surface-2 px-[13px] text-[13px] font-medium",
+        className
+      )}
+      aria-label={
+        activeCount > 0 ? `Filter, ${activeCount} active` : "Filter findings"
+      }
+    />
+  )
+
   return (
     <Popover>
       <PopoverTrigger
         render={
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className={cn(
-              "h-[34px] gap-[var(--space-xs)] border-hairline bg-surface-2 px-[13px] text-[13px] font-medium",
-              className
-            )}
-            aria-label={
-              activeCount > 0
-                ? `Filter, ${activeCount} active`
-                : "Filter findings"
-            }
-          />
+          disabled ? (
+            <Tooltip>
+              <TooltipTrigger render={filterButton} />
+              <TooltipContent side="bottom">
+                Filters available after findings finish loading
+              </TooltipContent>
+            </Tooltip>
+          ) : (
+            filterButton
+          )
         }
       >
         <ListFilter className="size-3.5 text-ink-subtle" />
