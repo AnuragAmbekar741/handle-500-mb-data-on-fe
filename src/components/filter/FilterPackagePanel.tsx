@@ -8,8 +8,8 @@ import {
   toggleFilterValue,
 } from "@/components/filter/helpers/toggle-filter-value"
 import { Input } from "@/components/ui/input"
-import { useDebounce } from "@/hooks/app-hooks/use-debounce"
-import { usePackageNameSearch } from "@/hooks/use-package-name-search"
+import { useDebounce } from "@/hooks/app/use-debounce"
+import { usePackageNameSearch } from "@/hooks/findings/use-package-name-search"
 import type { FindingsFiltersValue } from "@/types/findings-filter"
 
 type FilterPackagePanelProps = {

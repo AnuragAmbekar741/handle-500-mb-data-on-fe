@@ -8,10 +8,10 @@ import { FindingsSearch } from "@/components/findings-search/FindingsSearch"
 import { FindingsTable } from "@/components/findings-table/FindingsTable"
 import { FindingsTablePagination } from "@/components/findings-table/FindingsTablePagination"
 import { Button } from "@/components/ui/button"
-import { useHydrationStatus } from "@/hooks/app-hooks/use-hydration-status"
-import { useFindingsFiltersUrl } from "@/hooks/use-findings-filters-url"
-import { useFindingsQuery } from "@/hooks/use-findings-query"
-import { useFindingsSearchUrl } from "@/hooks/use-findings-search-url"
+import { useFindingsFiltersUrl } from "@/hooks/findings/use-findings-filters-url"
+import { useFindingsQuery } from "@/hooks/findings/use-findings-query"
+import { useFindingsSearchUrl } from "@/hooks/findings/use-findings-search-url"
+import { useHydrationStatus } from "@/hooks/findings/use-hydration-status"
 import { useChunkPreviewQuery } from "@/hooks/vul/use-get-vul-chunk"
 import { hasActiveSearchQuery } from "@/lib/db/helpers/matches-text-search"
 import { PageLayout } from "@/layout/PageLayout"
@@ -37,13 +37,11 @@ export default function FindingsPage() {
   } = useHydrationStatus(seedRecords)
 
   const findingsEnabled = !isSeedLoading && !isError
-  const { data, isLoading: isFindingsLoading } = useFindingsQuery(
-    page,
-    PAGE_SIZE,
-    filters,
-    search,
-    findingsEnabled
-  )
+  const {
+    data,
+    isLoading: isFindingsLoading,
+    isFetching: isFindingsFetching,
+  } = useFindingsQuery(page, PAGE_SIZE, filters, search, findingsEnabled)
 
   const records = data?.records ?? []
   const totalRecords = data?.totalRecords ?? 0
@@ -51,9 +49,11 @@ export default function FindingsPage() {
     hydrationStatus === "idle" || hydrationStatus === "hydrating"
   const hasActiveFilters = !isFiltersEmpty(filters)
   const hasActiveSearch = hasActiveSearchQuery(search)
-  const showTableLoading =
-    isSeedLoading ||
-    (findingsEnabled && isFindingsLoading && records.length === 0)
+  const isWaitingForFirstPage =
+    records.length === 0 &&
+    (isHydrating ||
+      (findingsEnabled && (isFindingsLoading || isFindingsFetching)))
+  const showTableLoading = isSeedLoading || isWaitingForFirstPage
   const showEmpty =
     !showTableLoading && hydrationStatus === "ready" && totalRecords === 0
 
@@ -91,7 +91,16 @@ export default function FindingsPage() {
       ) : (
         <div className="flex min-h-0 flex-1 flex-col bg-canvas">
           <div className="flex min-h-0 flex-1 flex-col">
-            <AppToolbar>
+            <AppToolbar
+              end={
+                <FindingsHydrationStatus
+                  status={hydrationStatus}
+                  recordsLoaded={recordsLoaded}
+                  errorMessage={errorMessage}
+                  onRetry={retry}
+                />
+              }
+            >
               <Filter
                 value={filters}
                 onChange={handleFiltersChange}
@@ -101,12 +110,6 @@ export default function FindingsPage() {
                 value={search}
                 onChange={handleSearchChange}
                 disabled={isHydrating}
-              />
-              <FindingsHydrationStatus
-                status={hydrationStatus}
-                recordsLoaded={recordsLoaded}
-                errorMessage={errorMessage}
-                onRetry={retry}
               />
             </AppToolbar>
             <FindingsTable

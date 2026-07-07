@@ -8,7 +8,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { useDebounce } from "@/hooks/app-hooks/use-debounce"
+import { useDebounce } from "@/hooks/app/use-debounce"
 import { cn } from "@/lib/cn"
 
 type FindingsSearchProps = {

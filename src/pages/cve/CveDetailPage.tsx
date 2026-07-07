@@ -11,7 +11,7 @@ import { AppToolbar } from "@/components/app-toolbar/AppToolbar"
 import { ExportPdfButton } from "@/components/export-pdf/ExportPdfButton"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { useCveSummaryQuery } from "@/hooks/use-cve-summary-query"
+import { useCveSummaryQuery } from "@/hooks/cve/use-cve-summary-query"
 import { PageLayout } from "@/layout/PageLayout"
 
 export default function CveDetailPage() {

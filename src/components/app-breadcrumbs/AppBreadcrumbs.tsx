@@ -9,7 +9,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
-import { useCurrentRoute } from "@/hooks/app-hooks/use-current-route"
+import { useCurrentRoute } from "@/hooks/app/use-current-route"
 import { parseCveDetailPath } from "@/lib/app-routes"
 
 export function AppBreadcrumbs() {

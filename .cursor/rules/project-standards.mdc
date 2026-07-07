@@ -48,9 +48,12 @@ src/
     query/
       QueryProvider.tsx
   hooks/                # Hooks
+    app/                # Cross-route utilities (debounce, routing)
+    analytics/          # Route/feature hooks
+    findings/
+    compare/
     theme/              # Context consumer hooks
       use-theme.ts
-    use-analytics-query.ts  # TanStack Query hooks at root
   api/                  # Route-scoped fetch/mutation functions
   types/                # Shared types
     api/                # API request/response types per route
@@ -110,8 +113,9 @@ export function AppBar({ title }: AppBarProps) {
 
 ## `src/hooks/`
 
-- **TanStack Query hooks** — flat files at `hooks/` root (`use-analytics-query.ts`).
-- **Context consumer hooks** — domain subfolder: `hooks/theme/use-theme.ts`.
+- One kebab-case subfolder per route or feature (`findings/`, `compare/`, `cve/`, `analytics/`, etc.).
+- Shared cross-route utilities in `app/` (debounce, routing helpers).
+- **Context consumer hooks** — provider domain subfolder: `hooks/theme/use-theme.ts`.
 - Context hooks import shared context from `@/providers/{domain}/{domain}-context`.
 - TanStack Query hooks import fetch functions from `@/api/{route}`.
 - Pass api functions directly as `queryFn` / `mutationFn` — no inline `fetch`.
@@ -131,7 +135,7 @@ export function useTheme() {
 ```
 
 ```tsx
-// src/hooks/use-analytics-query.ts
+// src/hooks/analytics/use-analytics-query.ts
 import { useQuery } from "@tanstack/react-query"
 import { getAnalytics } from "@/api/analytics"
 
@@ -144,7 +148,7 @@ export function useAnalyticsQuery() {
 ```
 
 ```tsx
-// src/hooks/use-update-analytics-mutation.ts
+// src/hooks/analytics/use-update-analytics-mutation.ts
 import { useMutation } from "@tanstack/react-query"
 import { updateAnalytics } from "@/api/analytics"
 
@@ -272,7 +276,7 @@ npm install @tanstack/react-query react-router-dom
 ```tsx
 // src/pages/analytics/AnalyticsPage.tsx
 import { AppBar } from "@/components/app-bar/AppBar"
-import { useAnalyticsQuery } from "@/hooks/use-analytics-query"
+import { useAnalyticsQuery } from "@/hooks/analytics/use-analytics-query"
 
 export default function AnalyticsPage() {
   const { data, isLoading } = useAnalyticsQuery()
