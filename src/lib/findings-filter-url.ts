@@ -161,3 +161,23 @@ export function serializeFindingsFiltersToSearchParams(
 
   return params
 }
+
+export function parseFindingsSearchFromSearchParams(
+  params: URLSearchParams
+): string {
+  return (params.get("q") ?? "").trim()
+}
+
+export function serializeFindingsUrlState(
+  filters: FindingsFiltersValue,
+  search: string
+): URLSearchParams {
+  const params = serializeFindingsFiltersToSearchParams(filters)
+  const trimmedSearch = search.trim()
+
+  if (trimmedSearch.length > 0) {
+    params.set("q", trimmedSearch)
+  }
+
+  return params
+}

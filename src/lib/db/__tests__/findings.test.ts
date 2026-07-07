@@ -309,4 +309,94 @@ describe("getFindingsPage", () => {
     expect(result.totalRecords).toBe(1)
     expect(result.records[0]?.id).toBe("newest-high-system-fixed")
   })
+
+  it("filters by text search on CVE, package name, and image name", async () => {
+    await db.findings.bulkAdd([
+      {
+        ...baseRecord,
+        id: "search-cve",
+        cve: "CVE-2025-SEARCH",
+        packageName: "alpha",
+        imageName: "img-alpha",
+      },
+      {
+        ...baseRecord,
+        id: "search-package",
+        cve: "CVE-2025-OTHER",
+        packageName: "python3.9",
+        imageName: "img-beta",
+      },
+      {
+        ...baseRecord,
+        id: "search-image",
+        cve: "CVE-2025-THIRD",
+        packageName: "gamma",
+        imageName: "registry.io/python-app",
+      },
+    ])
+
+    const cveResult = await getFindingsPage({
+      page: 1,
+      pageSize: 10,
+      search: "search",
+    })
+    const packageResult = await getFindingsPage({
+      page: 1,
+      pageSize: 10,
+      search: "python3.9",
+    })
+    const imageResult = await getFindingsPage({
+      page: 1,
+      pageSize: 10,
+      search: "python-app",
+    })
+
+    expect(cveResult.totalRecords).toBe(1)
+    expect(cveResult.records[0]?.id).toBe("search-cve")
+    expect(packageResult.totalRecords).toBe(1)
+    expect(packageResult.records[0]?.id).toBe("search-package")
+    expect(imageResult.totalRecords).toBe(1)
+    expect(imageResult.records[0]?.id).toBe("search-image")
+  })
+
+  it("ignores text search queries shorter than 2 characters", async () => {
+    await db.findings.bulkAdd(fixtures)
+
+    const result = await getFindingsPage({
+      page: 1,
+      pageSize: 10,
+      search: "p",
+    })
+
+    expect(result.totalRecords).toBe(4)
+  })
+
+  it("combines text search with facet filters using AND", async () => {
+    await db.findings.bulkAdd([
+      {
+        ...baseRecord,
+        id: "search-high",
+        severity: "high",
+        packageName: "python3.9",
+        imageName: "img-high",
+      },
+      {
+        ...baseRecord,
+        id: "search-low",
+        severity: "low",
+        packageName: "python3.9",
+        imageName: "img-low",
+      },
+    ])
+
+    const result = await getFindingsPage({
+      page: 1,
+      pageSize: 10,
+      filters: { ...EMPTY_FINDINGS_FILTERS, severity: ["high"] },
+      search: "python",
+    })
+
+    expect(result.totalRecords).toBe(1)
+    expect(result.records[0]?.id).toBe("search-high")
+  })
 })

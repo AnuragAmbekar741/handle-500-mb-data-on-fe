@@ -3,7 +3,8 @@ import { useSearchParams } from "react-router-dom"
 
 import {
   parseFindingsFiltersFromSearchParams,
-  serializeFindingsFiltersToSearchParams,
+  parseFindingsSearchFromSearchParams,
+  serializeFindingsUrlState,
 } from "@/lib/findings-filter-url"
 import type { FindingsFiltersValue } from "@/types/findings-filter"
 
@@ -16,11 +17,12 @@ export function useFindingsFiltersUrl(): [
 
   const setFilters = useCallback(
     (next: FindingsFiltersValue) => {
-      setSearchParams(serializeFindingsFiltersToSearchParams(next), {
+      const search = parseFindingsSearchFromSearchParams(searchParams)
+      setSearchParams(serializeFindingsUrlState(next, search), {
         replace: true,
       })
     },
-    [setSearchParams]
+    [searchParams, setSearchParams]
   )
 
   return [filters, setFilters]

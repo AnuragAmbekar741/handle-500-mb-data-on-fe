@@ -1,14 +1,18 @@
 import { useState } from "react"
 
-import { FindingsTable } from "@/components/findings-table/FindingsTable"
-import { FindingsTablePagination } from "@/components/findings-table/FindingsTablePagination"
 import { Filter } from "@/components/filter/Filter"
 import { isFiltersEmpty } from "@/components/filter/helpers/filter-count"
+import { FindingsHydrationStatus } from "@/components/findings-hydration-status/FindingsHydrationStatus"
+import { FindingsSearch } from "@/components/findings-search/FindingsSearch"
+import { FindingsTable } from "@/components/findings-table/FindingsTable"
+import { FindingsTablePagination } from "@/components/findings-table/FindingsTablePagination"
 import { Button } from "@/components/ui/button"
 import { useHydrationStatus } from "@/hooks/app-hooks/use-hydration-status"
 import { useFindingsFiltersUrl } from "@/hooks/use-findings-filters-url"
 import { useFindingsQuery } from "@/hooks/use-findings-query"
+import { useFindingsSearchUrl } from "@/hooks/use-findings-search-url"
 import { useChunkPreviewQuery } from "@/hooks/vul/use-get-vul-chunk"
+import { hasActiveSearchQuery } from "@/lib/db/helpers/matches-text-search"
 import { PageLayout } from "@/layout/PageLayout"
 import { EMPTY_FINDINGS_FILTERS } from "@/types/findings-filter"
 
@@ -17,35 +21,48 @@ const PAGE_SIZE = 50
 export default function FindingsPage() {
   const [page, setPage] = useState(1)
   const [filters, setFilters] = useFindingsFiltersUrl()
+  const [search, setSearch] = useFindingsSearchUrl()
   const {
     data: seedRecords,
     isLoading: isSeedLoading,
     isError,
     refetch,
   } = useChunkPreviewQuery()
-  const { status: hydrationStatus } = useHydrationStatus(seedRecords)
+  const {
+    status: hydrationStatus,
+    retry,
+    recordsLoaded,
+    errorMessage,
+  } = useHydrationStatus(seedRecords)
 
   const findingsEnabled = !isSeedLoading && !isError
-  const {
-    data,
-    isLoading: isFindingsLoading,
-    isFetching: isFindingsFetching,
-  } = useFindingsQuery(page, PAGE_SIZE, filters, findingsEnabled)
+  const { data, isLoading: isFindingsLoading } = useFindingsQuery(
+    page,
+    PAGE_SIZE,
+    filters,
+    search,
+    findingsEnabled
+  )
 
   const records = data?.records ?? []
   const totalRecords = data?.totalRecords ?? 0
   const isHydrating =
     hydrationStatus === "idle" || hydrationStatus === "hydrating"
   const hasActiveFilters = !isFiltersEmpty(filters)
-  const showLoading =
+  const hasActiveSearch = hasActiveSearchQuery(search)
+  const showTableLoading =
     isSeedLoading ||
-    (isHydrating && !hasActiveFilters) ||
-    (findingsEnabled && (isFindingsLoading || isFindingsFetching))
+    (findingsEnabled && isFindingsLoading && records.length === 0)
   const showEmpty =
-    !showLoading && hydrationStatus === "ready" && totalRecords === 0
+    !showTableLoading && hydrationStatus === "ready" && totalRecords === 0
 
   function handleFiltersChange(next: typeof filters) {
     setFilters(next)
+    setPage(1)
+  }
+
+  function handleSearchChange(next: string) {
+    setSearch(next)
     setPage(1)
   }
 
@@ -73,18 +90,41 @@ export default function FindingsPage() {
       ) : (
         <div className="flex min-h-0 flex-1 flex-col bg-canvas">
           <div className="flex min-h-0 flex-1 flex-col">
-            <div className="flex shrink-0 items-center justify-start border-b border-border px-3 py-2">
-              <Filter value={filters} onChange={handleFiltersChange} />
+            <div className="flex shrink-0 items-center justify-between border-b border-border px-3 py-2">
+              <div className="flex items-center gap-[var(--space-sm)]">
+                <Filter
+                  value={filters}
+                  onChange={handleFiltersChange}
+                  disabled={isHydrating}
+                />
+                <FindingsSearch
+                  value={search}
+                  onChange={handleSearchChange}
+                  disabled={isHydrating}
+                />
+              </div>
+              <FindingsHydrationStatus
+                status={hydrationStatus}
+                recordsLoaded={recordsLoaded}
+                errorMessage={errorMessage}
+                onRetry={retry}
+              />
             </div>
             <FindingsTable
               className="min-h-0 flex-1"
               records={records}
-              isLoading={showLoading}
+              isLoading={showTableLoading}
               isEmpty={showEmpty}
               emptyMessage={
-                hasActiveFilters ? "No findings match your filters" : undefined
+                hasActiveSearch
+                  ? "No findings match your search"
+                  : hasActiveFilters
+                    ? "No findings match your filters"
+                    : undefined
               }
-              emptyDescription={hasActiveFilters ? "" : undefined}
+              emptyDescription={
+                hasActiveSearch || hasActiveFilters ? "" : undefined
+              }
               emptyAction={
                 hasActiveFilters ? (
                   <Button
@@ -103,7 +143,7 @@ export default function FindingsPage() {
             page={page}
             pageSize={PAGE_SIZE}
             totalRecords={totalRecords}
-            isLoading={showLoading}
+            isLoading={showTableLoading}
             onPageChange={setPage}
           />
         </div>
