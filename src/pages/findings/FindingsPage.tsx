@@ -25,7 +25,7 @@ import { EMPTY_FINDINGS_FILTERS } from "@/types/findings-filter"
 const PAGE_SIZE = 50
 
 export default function FindingsPage() {
-  const [page, setPage] = useState(1)
+  const [page, setPage] = useState(1) //1
   const [filters, setFilters] = useFindingsFiltersUrl()
   const [search, setSearch] = useFindingsSearchUrl()
   const [analysisExclusions, setAnalysisExclusions] = useAnalysisExclusionsUrl()

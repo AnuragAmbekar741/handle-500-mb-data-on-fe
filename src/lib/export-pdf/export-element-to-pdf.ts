@@ -15,14 +15,15 @@ export type ExportElementToPdfOptions = {
 
 function getCanvasBackgroundColor(): string {
   return (
-    getComputedStyle(document.documentElement).getPropertyValue("--canvas").trim() ||
-    "#010102"
+    getComputedStyle(document.documentElement)
+      .getPropertyValue("--canvas")
+      .trim() || "#010102"
   )
 }
 
 export async function exportElementToPdf(
   element: HTMLElement,
-  options: ExportElementToPdfOptions,
+  options: ExportElementToPdfOptions
 ): Promise<void> {
   await document.fonts.ready
 
@@ -43,7 +44,7 @@ export async function exportElementToPdf(
       canvas.width,
       canvas.height,
       contentWidthPt,
-      contentHeightPt,
+      contentHeightPt
     )
 
     if (slices.length === 0) {
@@ -79,7 +80,7 @@ export async function exportElementToPdf(
         0,
         0,
         canvas.width,
-        slice.sourceHeight,
+        slice.sourceHeight
       )
 
       pdf.addImage(
@@ -88,7 +89,7 @@ export async function exportElementToPdf(
         marginPt,
         marginPt,
         contentWidthPt,
-        slice.displayHeightPt,
+        slice.displayHeightPt
       )
     }
 

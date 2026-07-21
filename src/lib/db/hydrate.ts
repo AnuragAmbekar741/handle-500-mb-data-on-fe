@@ -1,9 +1,5 @@
 import { getManifest } from "@/api/vulnerabilities"
-import {
-  db,
-  HYDRATION_META_ID,
-  type HydrationMeta,
-} from "@/lib/db/schema"
+import { db, HYDRATION_META_ID, type HydrationMeta } from "@/lib/db/schema"
 import type {
   VulnerabilityChunkInfo,
   VulnerabilityManifest,
@@ -95,7 +91,7 @@ function getMaxChunkNumber(chunks: VulnerabilityChunkInfo[]): number {
 
 async function isHydrationComplete(
   meta: HydrationMeta,
-  manifest: VulnerabilityManifest,
+  manifest: VulnerabilityManifest
 ): Promise<boolean> {
   if (meta.version !== manifest.version) return false
   if (meta.totalRecords !== manifest.totalRecords) return false
@@ -105,7 +101,7 @@ async function isHydrationComplete(
 
 function markHydrationComplete(
   meta: HydrationMeta,
-  manifest: VulnerabilityManifest,
+  manifest: VulnerabilityManifest
 ): void {
   hydrationSucceeded = true
   recordsLoaded = meta.totalRecords
@@ -132,10 +128,7 @@ export function hydrateDatabase(
       const manifest = await getManifest()
       const existingMeta = await db.hydrationMeta.get(HYDRATION_META_ID)
 
-      if (
-        existingMeta &&
-        (await isHydrationComplete(existingMeta, manifest))
-      ) {
+      if (existingMeta && (await isHydrationComplete(existingMeta, manifest))) {
         markHydrationComplete(existingMeta, manifest)
         return
       }
@@ -159,7 +152,20 @@ async function runHydration(options: HydrateDatabaseOptions): Promise<void> {
       return
     }
 
-    resetHydrationProgressState()
+    // Incomplete prior run. If the persisted progress is for the same data
+    // version and the rows are still present, resume from where it stopped
+    // instead of clearing and re-downloading every chunk. Otherwise reset.
+    if (
+      lastCompletedChunk === 0 &&
+      existingMeta.version === manifest.version &&
+      existingMeta.lastCompletedChunk > 1 &&
+      (await db.findings.count()) > 0
+    ) {
+      lastCompletedChunk = existingMeta.lastCompletedChunk
+      recordsLoaded = await db.findings.count()
+    } else {
+      resetHydrationProgressState()
+    }
   }
 
   const isResume = (options.startFromChunk ?? 0) > 0 || lastCompletedChunk > 0
@@ -197,6 +203,7 @@ async function runHydration(options: HydrateDatabaseOptions): Promise<void> {
     totalChunks: manifest.chunks.length,
     manifestVersion: manifest.version,
     manifestTotalRecords: manifest.totalRecords,
+    manifestMaxChunk: getMaxChunkNumber(manifest.chunks),
     startFromChunk: workerStartChunk,
     onProgress: options.onProgress,
   })
@@ -209,7 +216,9 @@ async function runHydration(options: HydrateDatabaseOptions): Promise<void> {
 async function bulkAddInBatches(records: VulnerabilityRecord[]): Promise<void> {
   for (let index = 0; index < records.length; index += HYDRATION_BATCH_SIZE) {
     const batch = records.slice(index, index + HYDRATION_BATCH_SIZE)
-    await db.findings.bulkAdd(batch)
+    // bulkPut (upsert) instead of bulkAdd so re-adding a chunk after an
+    // interrupted resume is idempotent and never throws on duplicate ids.
+    await db.findings.bulkPut(batch)
   }
 }
 
@@ -218,6 +227,7 @@ type RunWorkerOptions = {
   totalChunks: number
   manifestVersion: number
   manifestTotalRecords: number
+  manifestMaxChunk: number
   startFromChunk?: number
   onProgress?: (progress: HydrationProgress) => void
 }
@@ -278,6 +288,16 @@ async function handleWorkerMessage(
     if (message.type === "progress") {
       lastCompletedChunk = message.currentChunk
       recordsLoaded = message.recordsLoaded
+
+      await db.hydrationMeta.put({
+        // ← NEW: durable write per chunk
+        id: HYDRATION_META_ID,
+        version: options.manifestVersion,
+        hydratedAt: new Date().toISOString(),
+        totalRecords: options.manifestTotalRecords,
+        lastCompletedChunk: message.currentChunk,
+      })
+
       options.onProgress?.({
         currentChunk: message.currentChunk,
         totalChunks: message.totalChunks,
@@ -293,6 +313,7 @@ async function handleWorkerMessage(
         version: options.manifestVersion,
         hydratedAt: new Date().toISOString(),
         totalRecords: options.manifestTotalRecords,
+        lastCompletedChunk: options.manifestMaxChunk,
       }
 
       await db.hydrationMeta.put(meta)
