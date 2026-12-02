@@ -20,7 +20,7 @@ describe("filter helpers", () => {
     const value = {
       ...EMPTY_FINDINGS_FILTERS,
       severity: ["high", "medium"],
-      kaiStatus: ["untriaged"],
+      hiveStatus: ["untriaged"],
       riskFactors: ["Has fix"],
     } satisfies FindingsFiltersValue
 

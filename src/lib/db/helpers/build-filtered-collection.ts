@@ -1,5 +1,5 @@
 import {
-  mapKaiStatusFilterToDb,
+  mapHiveStatusFilterToDb,
   matchesAnalysisExclusions,
   matchesFindingsFilters,
 } from "@/lib/db/helpers/matches-findings-filters"
@@ -10,15 +10,15 @@ import type {
   FindingsFiltersValue,
 } from "@/types/findings-filter"
 import { EMPTY_ANALYSIS_EXCLUSIONS } from "@/types/findings-filter"
-import type { KaiStatus } from "@/types/vulnerability/vulnerability"
+import type { HiveStatus } from "@/types/vulnerability/vulnerability"
 
-function getIndexedKaiStatusValues(
+function getIndexedHiveStatusValues(
   filters: FindingsFiltersValue
-): KaiStatus[] {
-  return filters.kaiStatus
+): HiveStatus[] {
+  return filters.hiveStatus
     .filter((value) => value !== "untriaged")
-    .map((value) => mapKaiStatusFilterToDb(value))
-    .filter((value): value is KaiStatus => value !== undefined)
+    .map((value) => mapHiveStatusFilterToDb(value))
+    .filter((value): value is HiveStatus => value !== undefined)
 }
 
 export function buildFilteredCollection(
@@ -39,9 +39,9 @@ export function buildFilteredCollection(
   } else if (filters.riskFactors.length > 0) {
     collection = db.findings.where("riskFactors").anyOf(filters.riskFactors)
   } else {
-    const indexedKaiStatuses = getIndexedKaiStatusValues(filters)
-    if (indexedKaiStatuses.length > 0) {
-      collection = db.findings.where("kaiStatus").anyOf(indexedKaiStatuses)
+    const indexedHiveStatuses = getIndexedHiveStatusValues(filters)
+    if (indexedHiveStatuses.length > 0) {
+      collection = db.findings.where("hiveStatus").anyOf(indexedHiveStatuses)
     } else {
       collection = db.findings.toCollection()
     }

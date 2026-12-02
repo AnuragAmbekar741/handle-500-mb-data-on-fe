@@ -29,7 +29,7 @@ const COLUMN_WIDTH_CLASS: Record<string, string> = {
   exposed: "w-[88px] max-w-[88px]",
   fixDate: "w-[96px] max-w-[96px]",
   published: "w-[96px] max-w-[96px]",
-  kaiStatus: "w-[112px] max-w-[112px]",
+  hiveStatus: "w-[112px] max-w-[112px]",
 }
 
 type FindingsTableProps = {

@@ -180,7 +180,7 @@ Key: worker only fetch + parse — never touches IDB. Main thread writes to Dexi
 ## IndexedDB via Dexie (schema.ts)
 
 - Tables: `findings` (key `id`) + `hydrationMeta` (single row `"current"`).
-- Indexes: `severity, cve, published, criticalScore, displayOrder, *riskFactors (multi-entry), [severity+kaiStatus] (compound)`.
+- Indexes: `severity, cve, published, criticalScore, displayOrder, *riskFactors (multi-entry), [severity+hiveStatus] (compound)`.
 
 ## State detection: empty / seeded / partial
 

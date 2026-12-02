@@ -7,14 +7,14 @@ import {
   flattenVulnerabilityRecords,
   validateFindingStats,
   validateImageMetadata,
-  type KaiData,
+  type RawData,
 } from "./lib/flatten-vulnerabilities"
 import { writeVulnerabilityChunks } from "./lib/write-vulnerability-chunks"
 
 const MANIFEST_VERSION = 1
 
 const root = dirname(fileURLToPath(import.meta.url))
-const inputPath = join(root, "../data/kai-data.json")
+const inputPath = join(root, "../data/raw-data.json")
 const outputDir = join(root, "../public/data/vulnerabilities")
 const manifestPath = join(outputDir, "manifest.json")
 
@@ -23,11 +23,11 @@ if (!existsSync(inputPath)) {
   process.exit(1)
 }
 
-const kaiData = JSON.parse(readFileSync(inputPath, "utf8")) as KaiData
+const rawData = JSON.parse(readFileSync(inputPath, "utf8")) as RawData
 
-validateImageMetadata(kaiData)
+validateImageMetadata(rawData)
 
-const records = flattenVulnerabilityRecords(kaiData)
+const records = flattenVulnerabilityRecords(rawData)
 const { manifest, stats } = writeVulnerabilityChunks(
   records,
   outputDir,

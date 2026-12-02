@@ -1,4 +1,4 @@
-# Kai Assessment
+# Vulnerability Dashboard
 
 Frontend dashboard for exploring container-security findings (~236k records). React + Vite SPA with build-time data preprocessing and IndexedDB hydration at runtime.
 
@@ -14,14 +14,14 @@ See [docs/implementation.md](docs/implementation.md) for a route-by-route walkth
 The raw export is **not** committed. Place it at the repo root:
 
 ```
-data/kai-data.json
+data/raw-data.json
 ```
 
 Create the `data/` folder if it does not exist. `data/` is gitignored — only `public/data/` (preprocessed output) is tracked.
 
 ## Quick start
 
-Preprocessed data is committed under [`public/data/`](public/data/), so you can run the app without `data/kai-data.json`:
+Preprocessed data is committed under [`public/data/`](public/data/), so you can run the app without `data/raw-data.json`:
 
 ```bash
 npm install
@@ -34,7 +34,7 @@ Open the URL Vite prints (typically `http://localhost:5173`). The default route 
 
 ## Regenerating data
 
-If you have the raw export, place it at `data/kai-data.json` (repo root; not committed), then run:
+If you have the raw export, place it at `data/raw-data.json` (repo root; not committed), then run:
 
 # npm run generate:all
 
@@ -44,7 +44,7 @@ If you have the raw export, place it at `data/kai-data.json` (repo root; not com
 | `generate:vulnerabilities` | `public/data/vulnerabilities/chunk-*.ndjson` + `manifest.json` |
 | `generate:cve-summary`     | `public/data/cve-summary/{id}.json` + `manifest.json`          |
 
-Scripts validate counts against the full dataset. If `data/kai-data.json` is missing, they exit with an error.
+Scripts validate counts against the full dataset. If `data/raw-data.json` is missing, they exit with an error.
 
 ## Scripts
 
@@ -71,7 +71,7 @@ npm run build && npm run preview
 ## Project structure
 
 ```
-kai-assessment/
+vulnerability-dashboard/
 ├── src/
 │   ├── app/           # Bootstrap (main.tsx), Router, global CSS
 │   ├── layout/        # App shell (sidebar, toolbar, Outlet)
@@ -82,9 +82,9 @@ kai-assessment/
 │   ├── lib/           # IndexedDB (Dexie), workers, shared utilities
 │   ├── types/         # Shared TypeScript types
 │   └── providers/     # Theme + QueryClient providers
-├── scripts/           # Node preprocessors (read data/kai-data.json)
+├── scripts/           # Node preprocessors (read data/raw-data.json)
 ├── public/data/       # Preprocessed assets served at /data/*
-├── data/              # Raw kai-data.json (local only, gitignored)
+├── data/              # Raw raw-data.json (local only, gitignored)
 └── dist/              # Production build output (gitignored)
 ```
 
