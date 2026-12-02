@@ -2,6 +2,8 @@
 
 Frontend dashboard for exploring container-security findings (~236k records). React + Vite SPA with build-time data preprocessing and IndexedDB hydration at runtime.
 
+**Live demo:** https://kai-assessment-three.vercel.app
+
 See [docs/implementation.md](docs/implementation.md) for a route-by-route walkthrough of preprocessing, hydration, and data storage.
 
 ## Prerequisites
