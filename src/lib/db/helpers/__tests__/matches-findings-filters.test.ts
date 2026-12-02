@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import {
   hasActiveAnalysisExclusions,
   hasActiveFindingsFilters,
-  mapKaiStatusFilterToDb,
+  mapHiveStatusFilterToDb,
   matchesAnalysisExclusions,
   matchesFindingsFilters,
 } from "@/lib/db/helpers/matches-findings-filters"
@@ -19,7 +19,7 @@ const baseRecord: VulnerabilityRecord = {
   cve: "CVE-2024-0001",
   severity: "high",
   cvss: 8.0,
-  kaiStatus: "invalid - norisk",
+  hiveStatus: "invalid - norisk",
   riskFactors: ["Has fix", "Attack vector: network"],
   published: "2024-06-01T00:00:00.000Z",
   fixDate: "2024-06-15T00:00:00.000Z",
@@ -53,11 +53,11 @@ describe("hasActiveFindingsFilters", () => {
   })
 })
 
-describe("mapKaiStatusFilterToDb", () => {
-  it("maps filter values to DB kaiStatus", () => {
-    expect(mapKaiStatusFilterToDb("manual-norisk")).toBe("invalid - norisk")
-    expect(mapKaiStatusFilterToDb("ai-norisk")).toBe("ai-invalid-norisk")
-    expect(mapKaiStatusFilterToDb("untriaged")).toBeUndefined()
+describe("mapHiveStatusFilterToDb", () => {
+  it("maps filter values to DB hiveStatus", () => {
+    expect(mapHiveStatusFilterToDb("manual-norisk")).toBe("invalid - norisk")
+    expect(mapHiveStatusFilterToDb("ai-norisk")).toBe("ai-invalid-norisk")
+    expect(mapHiveStatusFilterToDb("untriaged")).toBeUndefined()
   })
 })
 
@@ -83,34 +83,34 @@ describe("matchesFindingsFilters", () => {
     ).toBe(false)
   })
 
-  it("matches kaiStatus untriaged", () => {
+  it("matches hiveStatus untriaged", () => {
     const filters = {
       ...EMPTY_FINDINGS_FILTERS,
-      kaiStatus: ["untriaged"],
+      hiveStatus: ["untriaged"],
     } satisfies FindingsFiltersValue
 
     expect(
-      matchesFindingsFilters({ ...baseRecord, kaiStatus: undefined }, filters)
+      matchesFindingsFilters({ ...baseRecord, hiveStatus: undefined }, filters)
     ).toBe(true)
     expect(matchesFindingsFilters(baseRecord, filters)).toBe(false)
   })
 
-  it("matches kaiStatus manual and ai with OR", () => {
+  it("matches hiveStatus manual and ai with OR", () => {
     const filters = {
       ...EMPTY_FINDINGS_FILTERS,
-      kaiStatus: ["manual-norisk", "ai-norisk"],
+      hiveStatus: ["manual-norisk", "ai-norisk"],
     } satisfies FindingsFiltersValue
 
     expect(matchesFindingsFilters(baseRecord, filters)).toBe(true)
     expect(
       matchesFindingsFilters(
-        { ...baseRecord, kaiStatus: "ai-invalid-norisk" },
+        { ...baseRecord, hiveStatus: "ai-invalid-norisk" },
         filters
       )
     ).toBe(true)
     expect(
       matchesFindingsFilters(
-        { ...baseRecord, kaiStatus: undefined },
+        { ...baseRecord, hiveStatus: undefined },
         filters
       )
     ).toBe(false)
@@ -259,13 +259,13 @@ describe("matchesAnalysisExclusions", () => {
     expect(matchesAnalysisExclusions(baseRecord, exclusions)).toBe(false)
     expect(
       matchesAnalysisExclusions(
-        { ...baseRecord, kaiStatus: "ai-invalid-norisk" },
+        { ...baseRecord, hiveStatus: "ai-invalid-norisk" },
         exclusions
       )
     ).toBe(true)
     expect(
       matchesAnalysisExclusions(
-        { ...baseRecord, kaiStatus: undefined },
+        { ...baseRecord, hiveStatus: undefined },
         exclusions
       )
     ).toBe(true)
@@ -277,7 +277,7 @@ describe("matchesAnalysisExclusions", () => {
     expect(matchesAnalysisExclusions(baseRecord, exclusions)).toBe(true)
     expect(
       matchesAnalysisExclusions(
-        { ...baseRecord, kaiStatus: "ai-invalid-norisk" },
+        { ...baseRecord, hiveStatus: "ai-invalid-norisk" },
         exclusions
       )
     ).toBe(false)
@@ -296,11 +296,11 @@ describe("matchesAnalysisExclusions", () => {
     ).toBe(false)
     expect(
       matchesFindingsFilters(
-        { ...baseRecord, kaiStatus: "ai-invalid-norisk" },
+        { ...baseRecord, hiveStatus: "ai-invalid-norisk" },
         filters
       ) &&
         matchesAnalysisExclusions(
-          { ...baseRecord, kaiStatus: "ai-invalid-norisk" },
+          { ...baseRecord, hiveStatus: "ai-invalid-norisk" },
           exclusions
         )
     ).toBe(true)

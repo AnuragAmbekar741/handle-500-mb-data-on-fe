@@ -33,7 +33,8 @@ const kpiDefinitions: KpiDefinition[] = [
   {
     id: "triaged",
     title: "Triaged",
-    getValue: (scope) => scope.shared.manualNoRiskFindings,
+    getValue: (scope) =>
+      scope.shared.manualNoRiskFindings + scope.shared.aiNoRiskFindings,
   },
 ]
 

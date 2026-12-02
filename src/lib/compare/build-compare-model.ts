@@ -179,7 +179,7 @@ export function buildCompareModel(summaries: CveSummary[]): CompareModel {
   const commonPackages = [...intersectSets(packageSets)].sort()
   const findingCounts = summaries.map((summary) => summary.findingCount)
   const untriagedCounts = summaries.map(
-    (summary) => summary.kaiStatusBreakdown.untriaged,
+    (summary) => summary.hiveStatusBreakdown.untriaged,
   )
   const mostFindings = pickMostIndices(findingCounts)
   const mostUntriaged = pickMostIndices(untriagedCounts)

@@ -15,16 +15,16 @@ import {
   iterateFindings,
   maxSeverity,
   parseDateToIso,
-  type KaiData,
+  type RawData,
   validateFindingStats,
   validateImageMetadata,
 } from "../lib/flatten-vulnerabilities"
 
 const root = dirname(fileURLToPath(import.meta.url))
-const fixturePath = join(root, "fixtures/mini-kai-data.json")
+const fixturePath = join(root, "fixtures/mini-raw-data.json")
 
-function loadFixture(): KaiData {
-  return JSON.parse(readFileSync(fixturePath, "utf8")) as KaiData
+function loadFixture(): RawData {
+  return JSON.parse(readFileSync(fixturePath, "utf8")) as RawData
 }
 
 function flattenFixture() {
@@ -124,14 +124,14 @@ describe("flatten-vulnerabilities", () => {
     expect(exposedRecord?.exposed).toBe(true)
   })
 
-  it("preserves kaiStatus values when present", () => {
+  it("preserves hiveStatus values when present", () => {
     const records = flattenFixture()
 
     expect(
-      records.find((record) => record.kaiStatus === MANUAL_NO_RISK),
+      records.find((record) => record.hiveStatus === MANUAL_NO_RISK),
     ).toBeDefined()
-    expect(records.find((record) => record.kaiStatus === AI_NO_RISK)).toBeDefined()
-    expect(records.filter((record) => record.kaiStatus === undefined)).toHaveLength(
+    expect(records.find((record) => record.hiveStatus === AI_NO_RISK)).toBeDefined()
+    expect(records.filter((record) => record.hiveStatus === undefined)).toHaveLength(
       5,
     )
   })

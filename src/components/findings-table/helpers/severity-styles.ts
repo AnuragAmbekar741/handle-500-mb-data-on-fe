@@ -28,12 +28,12 @@ export const SEVERITY_CONFIG: Record<Severity, SeverityConfig> = {
   },
 }
 
-export const KAI_STATUS_LABELS = {
+export const HIVE_STATUS_LABELS = {
   "invalid - norisk": "Manual no-risk",
   "ai-invalid-norisk": "AI no-risk",
 } as const
 
-export const UNTRIAGED_KAI_STATUS_LABEL = "Untriaged"
+export const UNTRIAGED_HIVE_STATUS_LABEL = "Untriaged"
 
-export const UNTRIAGED_KAI_STATUS_BADGE_CLASS =
+export const UNTRIAGED_HIVE_STATUS_BADGE_CLASS =
   "border-chart-triage-untriaged/30 text-chart-triage-untriaged"

@@ -46,7 +46,7 @@ const rawFixtures = [
     owner: "system" as const,
     published: "2024-12-31T23:59:59.000Z",
     fixDate: "2025-01-01T00:00:00.000Z",
-    kaiStatus: "invalid - norisk" as const,
+    hiveStatus: "invalid - norisk" as const,
     riskFactors: ["Has fix", "High severity"],
   },
   {
@@ -55,7 +55,7 @@ const rawFixtures = [
     severity: "medium" as const,
     owner: "user" as const,
     published: "2024-06-15T12:00:00.000Z",
-    kaiStatus: "ai-invalid-norisk" as const,
+    hiveStatus: "ai-invalid-norisk" as const,
     packageType: "npm",
     riskFactors: ["Attack vector: network"],
   },
@@ -65,7 +65,7 @@ const rawFixtures = [
     severity: "low" as const,
     owner: "system" as const,
     published: "2024-03-01T00:00:00.000Z",
-    kaiStatus: undefined,
+    hiveStatus: undefined,
     packageType: "deb",
   },
   {
@@ -76,7 +76,7 @@ const rawFixtures = [
     published: "2024-01-01T00:00:00.000Z",
     fixDate: "2024-02-01T00:00:00.000Z",
     packageType: "rpm",
-    kaiStatus: "invalid - norisk" as const,
+    hiveStatus: "invalid - norisk" as const,
   },
 ]
 
@@ -161,26 +161,26 @@ describe("getFindingsPage", () => {
     ])
   })
 
-  it("filters by kaiStatus untriaged", async () => {
+  it("filters by hiveStatus untriaged", async () => {
     await db.findings.bulkAdd(fixtures)
 
     const result = await queryFindingsPage({
       page: 1,
       pageSize: 10,
-      filters: { ...EMPTY_FINDINGS_FILTERS, kaiStatus: ["untriaged"] },
+      filters: { ...EMPTY_FINDINGS_FILTERS, hiveStatus: ["untriaged"] },
     })
 
     expect(result.totalRecords).toBe(1)
     expect(result.records[0]?.id).toBe("older-low-system-untriaged")
   })
 
-  it("filters by kaiStatus manual and ai with OR", async () => {
+  it("filters by hiveStatus manual and ai with OR", async () => {
     await db.findings.bulkAdd(fixtures)
 
     const sortedIds = await getFindingsSortedIds({
       filters: {
         ...EMPTY_FINDINGS_FILTERS,
-        kaiStatus: ["manual-norisk", "ai-norisk"],
+        hiveStatus: ["manual-norisk", "ai-norisk"],
       },
     })
 
@@ -189,7 +189,7 @@ describe("getFindingsPage", () => {
       pageSize: 10,
       filters: {
         ...EMPTY_FINDINGS_FILTERS,
-        kaiStatus: ["manual-norisk", "ai-norisk"],
+        hiveStatus: ["manual-norisk", "ai-norisk"],
       },
       sortedIds,
     })

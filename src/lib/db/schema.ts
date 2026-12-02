@@ -9,6 +9,7 @@ export type HydrationMeta = {
   version: number
   hydratedAt: string
   totalRecords: number
+  lastCompletedChunk: number
 }
 
 class VulnerabilityDatabase extends Dexie {
@@ -16,15 +17,15 @@ class VulnerabilityDatabase extends Dexie {
   hydrationMeta!: EntityTable<HydrationMeta, "id">
 
   constructor() {
-    super("kai-vulnerabilities")
+    super("vulnerability-findings")
     this.version(1).stores({
       findings:
-        "id, severity, kaiStatus, cve, packageName, packageType, owner, published, cvss, *riskFactors, [severity+kaiStatus]",
+        "id, severity, hiveStatus, cve, packageName, packageType, owner, published, cvss, *riskFactors, [severity+hiveStatus]",
       hydrationMeta: "id",
     })
     this.version(2).stores({
       findings:
-        "id, severity, kaiStatus, cve, packageName, packageType, owner, published, cvss, criticalScore, displayOrder, *riskFactors, [severity+kaiStatus]",
+        "id, severity, hiveStatus, cve, packageName, packageType, owner, published, cvss, criticalScore, displayOrder, *riskFactors, [severity+hiveStatus]",
       hydrationMeta: "id",
     })
   }

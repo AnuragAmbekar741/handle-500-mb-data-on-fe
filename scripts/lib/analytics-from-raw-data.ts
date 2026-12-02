@@ -8,10 +8,10 @@ import type {
   VariantMetrics,
 } from "../../src/types/analytics/analytics"
 import {
-  KAI_STATUS_AI_NO_RISK,
-  KAI_STATUS_MANUAL_NO_RISK,
-} from "../../src/types/vulnerability/kai-status"
-import type { KaiData, RawVulnerability } from "./flatten-vulnerabilities"
+  HIVE_STATUS_AI_NO_RISK,
+  HIVE_STATUS_MANUAL_NO_RISK,
+} from "../../src/types/vulnerability/hive-status"
+import type { RawData, RawVulnerability } from "./flatten-vulnerabilities"
 
 const VARIANT_KEYS: VariantKey[] = [
   "all",
@@ -192,9 +192,9 @@ function addFinding(
   includeManual: boolean,
   includeAi: boolean
 ) {
-  const kaiStatus = vulnerability.kaiStatus
-  const isManual = kaiStatus === KAI_STATUS_MANUAL_NO_RISK
-  const isAi = kaiStatus === KAI_STATUS_AI_NO_RISK
+  const hiveStatus = vulnerability.hiveStatus
+  const isManual = hiveStatus === HIVE_STATUS_MANUAL_NO_RISK
+  const isAi = hiveStatus === HIVE_STATUS_AI_NO_RISK
 
   if (isManual && !includeManual) return
   if (isAi && !includeAi) return
@@ -217,13 +217,13 @@ function processFinding(
   scopes: MutableScope[],
   vulnerability: RawVulnerability
 ) {
-  const kaiStatus = vulnerability.kaiStatus
+  const hiveStatus = vulnerability.hiveStatus
 
   for (const scope of scopes) {
-    if (kaiStatus === KAI_STATUS_MANUAL_NO_RISK) {
+    if (hiveStatus === HIVE_STATUS_MANUAL_NO_RISK) {
       scope.shared.manualNoRiskFindings += 1
     }
-    if (kaiStatus === KAI_STATUS_AI_NO_RISK) {
+    if (hiveStatus === HIVE_STATUS_AI_NO_RISK) {
       scope.shared.aiNoRiskFindings += 1
     }
 
@@ -234,7 +234,7 @@ function processFinding(
   }
 }
 
-export function buildAnalyticsFromKaiData(kaiData: KaiData): AnalyticsResponse {
+export function buildAnalyticsFromRawData(rawData: RawData): AnalyticsResponse {
   const allTime = createMutableScope()
   const byYear = new Map<string, MutableScope>()
   const charts = createMutableCharts()
@@ -244,7 +244,7 @@ export function buildAnalyticsFromKaiData(kaiData: KaiData): AnalyticsResponse {
   let imagesWithVulns = 0
   let cleanImages = 0
 
-  for (const group of Object.values(kaiData.groups)) {
+  for (const group of Object.values(rawData.groups)) {
     for (const repo of Object.values(group.repos)) {
       for (const image of Object.values(repo.images)) {
         images += 1
@@ -291,8 +291,8 @@ export function buildAnalyticsFromKaiData(kaiData: KaiData): AnalyticsResponse {
   return {
     generatedAt: new Date().toISOString(),
     inventory: {
-      groups: Object.keys(kaiData.groups).length,
-      repos: Object.values(kaiData.groups).reduce(
+      groups: Object.keys(rawData.groups).length,
+      repos: Object.values(rawData.groups).reduce(
         (count, group) => count + Object.keys(group.repos).length,
         0
       ),

@@ -148,7 +148,7 @@ export function CompareGrid({ model, className }: CompareGridProps) {
       label: "Untriaged",
       render: (index: number) => (
         <MetricCell
-          value={model.columns[index]!.summary.kaiStatusBreakdown.untriaged}
+          value={model.columns[index]!.summary.hiveStatusBreakdown.untriaged}
           isMost={model.columns[index]!.isMostUntriaged}
         />
       ),
@@ -157,7 +157,7 @@ export function CompareGrid({ model, className }: CompareGridProps) {
       label: "AI — no risk",
       render: (index: number) => (
         <MetricCell
-          value={model.columns[index]!.summary.kaiStatusBreakdown.aiNorisk}
+          value={model.columns[index]!.summary.hiveStatusBreakdown.aiNorisk}
           muted
         />
       ),
@@ -166,7 +166,7 @@ export function CompareGrid({ model, className }: CompareGridProps) {
       label: "Manual — no risk",
       render: (index: number) => (
         <MetricCell
-          value={model.columns[index]!.summary.kaiStatusBreakdown.manualNorisk}
+          value={model.columns[index]!.summary.hiveStatusBreakdown.manualNorisk}
           muted
         />
       ),

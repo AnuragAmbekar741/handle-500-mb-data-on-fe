@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest"
 
-import { KAI_STATUS_MANUAL_NO_RISK } from "../../src/types/vulnerability/kai-status"
-import { buildAnalyticsFromKaiData } from "../lib/analytics-from-kai-data"
-import type { KaiData } from "../lib/flatten-vulnerabilities"
+import { HIVE_STATUS_MANUAL_NO_RISK } from "../../src/types/vulnerability/hive-status"
+import { buildAnalyticsFromRawData } from "../lib/analytics-from-raw-data"
+import type { RawData } from "../lib/flatten-vulnerabilities"
 
-const fixture: KaiData = {
+const fixture: RawData = {
   groups: {
     "group-a": {
       repos: {
@@ -16,7 +16,7 @@ const fixture: KaiData = {
                   cve: "CVE-2024-0001",
                   severity: "high",
                   published: "2024-06-15",
-                  kaiStatus: KAI_STATUS_MANUAL_NO_RISK,
+                  hiveStatus: HIVE_STATUS_MANUAL_NO_RISK,
                   riskFactors: { "Has fix": {} },
                 },
                 {
@@ -37,9 +37,9 @@ const fixture: KaiData = {
   },
 }
 
-describe("buildAnalyticsFromKaiData", () => {
-  it("builds inventory counts from kai data", () => {
-    const analytics = buildAnalyticsFromKaiData(fixture)
+describe("buildAnalyticsFromRawData", () => {
+  it("builds inventory counts from raw data", () => {
+    const analytics = buildAnalyticsFromRawData(fixture)
 
     expect(analytics.inventory).toEqual({
       groups: 1,
@@ -51,7 +51,7 @@ describe("buildAnalyticsFromKaiData", () => {
   })
 
   it("aggregates triage and variant metrics", () => {
-    const analytics = buildAnalyticsFromKaiData(fixture)
+    const analytics = buildAnalyticsFromRawData(fixture)
 
     expect(analytics.kpis.allTime.shared.manualNoRiskFindings).toBe(1)
     expect(analytics.kpis.allTime.variants.all.totalFindings).toBe(2)
@@ -64,7 +64,7 @@ describe("buildAnalyticsFromKaiData", () => {
   })
 
   it("creates year-specific scopes", () => {
-    const analytics = buildAnalyticsFromKaiData(fixture)
+    const analytics = buildAnalyticsFromRawData(fixture)
 
     expect(analytics.kpis.byYear["2024"]?.variants.all.totalFindings).toBe(2)
     expect(analytics.chartsByYear["2024"]?.severity.high).toBe(1)

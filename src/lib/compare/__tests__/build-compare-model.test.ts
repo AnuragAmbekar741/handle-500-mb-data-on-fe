@@ -12,7 +12,7 @@ function makeSummary(overrides: Partial<CveSummary> & Pick<CveSummary, "cve">): 
     uniqueRepos: 1,
     hasFix: false,
     riskFactors: [],
-    kaiStatusBreakdown: {
+    hiveStatusBreakdown: {
       manualNorisk: 0,
       aiNorisk: 0,
       untriaged: 1,

@@ -95,7 +95,7 @@ export default function CveDetailPage() {
             <div className="grid gap-[var(--space-md)] lg:grid-cols-[1.35fr_1fr]">
               <CveDetailRiskFactors riskFactors={data.riskFactors} />
               <CveDetailTriage
-                breakdown={data.kaiStatusBreakdown}
+                breakdown={data.hiveStatusBreakdown}
                 findingCount={data.findingCount}
               />
             </div>
