@@ -35,7 +35,7 @@ const fixtures: VulnerabilityRecord[] = [
     cve: "CVE-2024-0001",
     severity: "critical",
     cvss: 9.8,
-    kaiStatus: "invalid - norisk",
+    hiveStatus: "invalid - norisk",
     packageName: "log4j-core",
     riskFactors: ["Remote code execution", "Has fix"],
   },
@@ -45,7 +45,7 @@ const fixtures: VulnerabilityRecord[] = [
     cve: "CVE-2024-0002",
     severity: "medium",
     cvss: 5.5,
-    kaiStatus: "ai-invalid-norisk",
+    hiveStatus: "ai-invalid-norisk",
     packageName: "express",
     riskFactors: ["Network exposure"],
   },
@@ -64,7 +64,7 @@ const fixtures: VulnerabilityRecord[] = [
     cve: "CVE-2024-0004",
     severity: "high",
     cvss: 7.5,
-    kaiStatus: "invalid - norisk",
+    hiveStatus: "invalid - norisk",
     packageName: "axios",
     riskFactors: ["Has fix"],
   },
@@ -92,7 +92,7 @@ const fixtures: VulnerabilityRecord[] = [
     cve: "CVE-2024-0007",
     severity: "low",
     cvss: 3.0,
-    kaiStatus: "ai-invalid-norisk",
+    hiveStatus: "ai-invalid-norisk",
     packageName: "moment",
     riskFactors: ["Deprecated"],
   },
@@ -111,7 +111,7 @@ const fixtures: VulnerabilityRecord[] = [
     cve: "CVE-2024-0009",
     severity: "critical",
     cvss: 9.5,
-    kaiStatus: "ai-invalid-norisk",
+    hiveStatus: "ai-invalid-norisk",
     packageName: "kubernetes",
     riskFactors: ["Privilege escalation"],
   },
@@ -206,9 +206,9 @@ describe("VulnerabilityDatabase", () => {
       )
     })
 
-    it("queries by compound severity+kaiStatus index", async () => {
+    it("queries by compound severity+hiveStatus index", async () => {
       const match = await db.findings
-        .where("[severity+kaiStatus]")
+        .where("[severity+hiveStatus]")
         .equals(["high", "invalid - norisk"])
         .toArray()
 
@@ -222,7 +222,7 @@ describe("VulnerabilityDatabase", () => {
       await db.findings.bulkAdd(fixtures)
     })
 
-    it("finds records without kaiStatus via severity but not compound index", async () => {
+    it("finds records without hiveStatus via severity but not compound index", async () => {
       const bySeverity = await db.findings
         .where("severity")
         .equals("high")
@@ -230,10 +230,10 @@ describe("VulnerabilityDatabase", () => {
 
       const untriagedHigh = bySeverity.find((r) => r.id === "abc123")
       expect(untriagedHigh).toBeDefined()
-      expect(untriagedHigh?.kaiStatus).toBeUndefined()
+      expect(untriagedHigh?.hiveStatus).toBeUndefined()
 
       const byCompound = await db.findings
-        .where("[severity+kaiStatus]")
+        .where("[severity+hiveStatus]")
         .equals(["high", "invalid - norisk"])
         .toArray()
 
@@ -249,6 +249,7 @@ describe("VulnerabilityDatabase", () => {
         version: 1,
         hydratedAt: "2024-04-16T06:30:28.000Z",
         totalRecords: fixtures.length,
+        lastCompletedChunk: 0,
       }
 
       await db.hydrationMeta.put(meta)
