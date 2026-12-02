@@ -227,6 +227,7 @@ describe("hydrateDatabase", () => {
       version: 1,
       hydratedAt: "2024-01-01T00:00:00.000Z",
       totalRecords,
+      lastCompletedChunk: 0,
     })
 
     vi.mocked(getManifest).mockResolvedValue({
@@ -247,6 +248,7 @@ describe("hydrateDatabase", () => {
       version: 2,
       hydratedAt: "2024-01-01T00:00:00.000Z",
       totalRecords: testManifest.totalRecords,
+      lastCompletedChunk: 0,
     })
 
     vi.mocked(getManifest).mockResolvedValue(testManifest)
@@ -264,6 +266,7 @@ describe("hydrateDatabase", () => {
       version: 2,
       hydratedAt: "2024-01-01T00:00:00.000Z",
       totalRecords: 10,
+      lastCompletedChunk: 0,
     })
 
     vi.mocked(getManifest).mockResolvedValue({
