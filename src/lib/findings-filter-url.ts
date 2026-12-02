@@ -3,7 +3,7 @@ import type {
   FilterCategoryId,
   FindingsFiltersValue,
   FixStatusFilter,
-  KaiStatusFilter,
+  HiveStatusFilter,
 } from "@/types/findings-filter"
 import { EMPTY_ANALYSIS_EXCLUSIONS } from "@/types/findings-filter"
 import type { Owner, Severity } from "@/types/vulnerability/vulnerability"
@@ -14,7 +14,7 @@ import {
 
 const ARRAY_FILTER_PARAM_KEYS = [
   "severity",
-  "kaiStatus",
+  "hiveStatus",
   "riskFactors",
   "fixStatus",
   "owner",
@@ -29,7 +29,7 @@ const VALID_SEVERITIES = new Set<Severity>([
   "low",
 ])
 
-const VALID_KAI_STATUS = new Set<KaiStatusFilter>([
+const VALID_HIVE_STATUS = new Set<HiveStatusFilter>([
   "manual-norisk",
   "ai-norisk",
   "untriaged",
@@ -52,9 +52,9 @@ function parseSeverity(values: string[]): Severity[] {
   )
 }
 
-function parseKaiStatus(values: string[]): KaiStatusFilter[] {
-  return values.filter((value): value is KaiStatusFilter =>
-    VALID_KAI_STATUS.has(value as KaiStatusFilter)
+function parseHiveStatus(values: string[]): HiveStatusFilter[] {
+  return values.filter((value): value is HiveStatusFilter =>
+    VALID_HIVE_STATUS.has(value as HiveStatusFilter)
   )
 }
 
@@ -98,8 +98,8 @@ export function parseFindingsFiltersFromSearchParams(
   const severity = parseSeverity(
     parseCommaSeparated(params.get("severity") ?? "")
   )
-  const kaiStatus = parseKaiStatus(
-    parseCommaSeparated(params.get("kaiStatus") ?? "")
+  const hiveStatus = parseHiveStatus(
+    parseCommaSeparated(params.get("hiveStatus") ?? "")
   )
   const riskFactors = parseRiskFactors(
     parseCommaSeparated(params.get("riskFactors") ?? "")
@@ -118,7 +118,7 @@ export function parseFindingsFiltersFromSearchParams(
 
   return {
     severity,
-    kaiStatus,
+    hiveStatus,
     riskFactors,
     fixStatus,
     owner,

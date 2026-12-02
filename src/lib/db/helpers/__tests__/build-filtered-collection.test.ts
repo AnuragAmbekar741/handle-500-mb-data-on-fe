@@ -43,7 +43,7 @@ describe("buildFilteredCollection", () => {
         packageName: "beta-pkg",
         packageType: "npm",
         owner: "user",
-        kaiStatus: "ai-invalid-norisk",
+        hiveStatus: "ai-invalid-norisk",
       },
       {
         ...base,

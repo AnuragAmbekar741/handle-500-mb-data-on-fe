@@ -16,9 +16,9 @@ import {
   FINDINGS_RISK_FACTORS,
 } from "@/lib/findings/filter-allowlists"
 import {
-  KAI_STATUS_LABELS,
+  HIVE_STATUS_LABELS,
   SEVERITY_CONFIG,
-  UNTRIAGED_KAI_STATUS_LABEL,
+  UNTRIAGED_HIVE_STATUS_LABEL,
 } from "@/components/findings-table/helpers/severity-styles"
 import type {
   ArrayFilterCategoryId,
@@ -58,7 +58,7 @@ export const SEVERITY_DOT_CLASS: Record<Severity, string> = {
 
 export const FILTER_CATEGORY_ICONS: Record<FilterCategoryId, LucideIcon> = {
   severity: Shield,
-  kaiStatus: Sparkles,
+  hiveStatus: Sparkles,
   riskFactors: Zap,
   fixStatus: Wrench,
   owner: User,
@@ -80,21 +80,21 @@ export const FILTER_CATEGORIES: FilterCategoryConfig[] = [
     })),
   },
   {
-    id: "kaiStatus",
+    id: "hiveStatus",
     panel: "checkbox",
-    label: "KAI status",
+    label: "Hive status",
     options: [
       {
         value: "manual-norisk",
-        label: KAI_STATUS_LABELS["invalid - norisk"],
+        label: HIVE_STATUS_LABELS["invalid - norisk"],
       },
       {
         value: "ai-norisk",
-        label: KAI_STATUS_LABELS["ai-invalid-norisk"],
+        label: HIVE_STATUS_LABELS["ai-invalid-norisk"],
       },
       {
         value: "untriaged",
-        label: UNTRIAGED_KAI_STATUS_LABEL,
+        label: UNTRIAGED_HIVE_STATUS_LABEL,
       },
     ],
   },

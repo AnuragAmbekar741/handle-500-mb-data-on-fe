@@ -1,13 +1,13 @@
 import type {
   AnalysisExclusions,
   FindingsFiltersValue,
-  KaiStatusFilter,
+  HiveStatusFilter,
 } from "@/types/findings-filter"
 import {
-  KAI_STATUS_AI_NO_RISK,
-  KAI_STATUS_MANUAL_NO_RISK,
-  type KaiStatus,
-} from "@/types/vulnerability/kai-status"
+  HIVE_STATUS_AI_NO_RISK,
+  HIVE_STATUS_MANUAL_NO_RISK,
+  type HiveStatus,
+} from "@/types/vulnerability/hive-status"
 import type { VulnerabilityRecord } from "@/types/vulnerability/vulnerability"
 
 export function hasActiveFindingsFilters(
@@ -15,7 +15,7 @@ export function hasActiveFindingsFilters(
 ): boolean {
   return (
     filters.severity.length > 0 ||
-    filters.kaiStatus.length > 0 ||
+    filters.hiveStatus.length > 0 ||
     filters.riskFactors.length > 0 ||
     filters.fixStatus.length > 0 ||
     filters.owner.length > 0 ||
@@ -35,25 +35,25 @@ export function matchesAnalysisExclusions(
   record: VulnerabilityRecord,
   exclusions: AnalysisExclusions
 ): boolean {
-  if (exclusions.excludeManual && record.kaiStatus === KAI_STATUS_MANUAL_NO_RISK) {
+  if (exclusions.excludeManual && record.hiveStatus === HIVE_STATUS_MANUAL_NO_RISK) {
     return false
   }
 
-  if (exclusions.excludeAi && record.kaiStatus === KAI_STATUS_AI_NO_RISK) {
+  if (exclusions.excludeAi && record.hiveStatus === HIVE_STATUS_AI_NO_RISK) {
     return false
   }
 
   return true
 }
 
-export function mapKaiStatusFilterToDb(
-  value: KaiStatusFilter
-): KaiStatus | undefined {
+export function mapHiveStatusFilterToDb(
+  value: HiveStatusFilter
+): HiveStatus | undefined {
   switch (value) {
     case "manual-norisk":
-      return KAI_STATUS_MANUAL_NO_RISK
+      return HIVE_STATUS_MANUAL_NO_RISK
     case "ai-norisk":
-      return KAI_STATUS_AI_NO_RISK
+      return HIVE_STATUS_AI_NO_RISK
     case "untriaged":
       return undefined
   }
@@ -67,18 +67,18 @@ function matchesSeverity(
   return selected.includes(record.severity)
 }
 
-function matchesKaiStatus(
+function matchesHiveStatus(
   record: VulnerabilityRecord,
-  selected: FindingsFiltersValue["kaiStatus"]
+  selected: FindingsFiltersValue["hiveStatus"]
 ): boolean {
   if (selected.length === 0) return true
 
   return selected.some((filter) => {
     if (filter === "untriaged") {
-      return record.kaiStatus === undefined
+      return record.hiveStatus === undefined
     }
 
-    return record.kaiStatus === mapKaiStatusFilterToDb(filter)
+    return record.hiveStatus === mapHiveStatusFilterToDb(filter)
   })
 }
 
@@ -140,7 +140,7 @@ export function matchesFindingsFilters(
 ): boolean {
   return (
     matchesSeverity(record, filters.severity) &&
-    matchesKaiStatus(record, filters.kaiStatus) &&
+    matchesHiveStatus(record, filters.hiveStatus) &&
     matchesRiskFactors(record, filters.riskFactors) &&
     matchesFixStatus(record, filters.fixStatus) &&
     matchesOwner(record, filters.owner) &&

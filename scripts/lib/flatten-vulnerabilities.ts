@@ -2,10 +2,10 @@ import { createHash } from "node:crypto"
 
 import { computeCriticalScore } from "../../src/lib/findings/compute-critical-score"
 import {
-  KAI_STATUS_AI_NO_RISK,
-  KAI_STATUS_MANUAL_NO_RISK,
-  type KaiStatus,
-} from "../../src/types/vulnerability/kai-status"
+  HIVE_STATUS_AI_NO_RISK,
+  HIVE_STATUS_MANUAL_NO_RISK,
+  type HiveStatus,
+} from "../../src/types/vulnerability/hive-status"
 import type {
   Owner,
   Severity,
@@ -13,9 +13,9 @@ import type {
 } from "../../src/types/vulnerability/vulnerability"
 
 export {
-  KAI_STATUS_MANUAL_NO_RISK as MANUAL_NO_RISK,
-  KAI_STATUS_AI_NO_RISK as AI_NO_RISK,
-} from "../../src/types/vulnerability/kai-status"
+  HIVE_STATUS_MANUAL_NO_RISK as MANUAL_NO_RISK,
+  HIVE_STATUS_AI_NO_RISK as AI_NO_RISK,
+} from "../../src/types/vulnerability/hive-status"
 export const LAYER_TIME_SENTINEL = "1970-01-01 00:00:00"
 
 export const SEVERITY_RANK: Record<Severity, number> = {
@@ -33,7 +33,7 @@ export type RawVulnerability = {
   cve?: string
   severity?: string
   cvss?: number
-  kaiStatus?: string
+  hiveStatus?: string
   riskFactors?: Record<string, object>
   published?: string
   fixDate?: string
@@ -55,7 +55,7 @@ export type RawImage = {
   vulnerabilities?: RawVulnerability[]
 }
 
-export type KaiData = {
+export type RawData = {
   groups: Record<
     string,
     {
@@ -131,10 +131,10 @@ export function parseSeverity(value: string | undefined): Severity {
   throw new Error(`Invalid severity: ${value ?? "(missing)"}`)
 }
 
-export function parseKaiStatus(
+export function parseHiveStatus(
   value: string | undefined
-): KaiStatus | undefined {
-  if (value === KAI_STATUS_MANUAL_NO_RISK || value === KAI_STATUS_AI_NO_RISK) {
+): HiveStatus | undefined {
+  if (value === HIVE_STATUS_MANUAL_NO_RISK || value === HIVE_STATUS_AI_NO_RISK) {
     return value
   }
 
@@ -176,7 +176,7 @@ export function repoKey(groupName: string, repoName: string): string {
   return `${groupName}:${repoName}`
 }
 
-export function* iterateFindings(data: KaiData): Generator<FindingContext> {
+export function* iterateFindings(data: RawData): Generator<FindingContext> {
   for (const [groupName, group] of Object.entries(data.groups)) {
     for (const [repoName, repo] of Object.entries(group.repos)) {
       for (const [imageVersion, image] of Object.entries(repo.images)) {
@@ -258,9 +258,9 @@ export function normalizeVulnerability(
     exposed,
   }
 
-  const kaiStatus = parseKaiStatus(vulnerability.kaiStatus)
-  if (kaiStatus) {
-    record.kaiStatus = kaiStatus
+  const hiveStatus = parseHiveStatus(vulnerability.hiveStatus)
+  if (hiveStatus) {
+    record.hiveStatus = hiveStatus
   }
 
   const fixDate = parseDateToIso(vulnerability.fixDate)
@@ -281,12 +281,12 @@ export function normalizeVulnerability(
 }
 
 export function flattenVulnerabilityRecords(
-  data: KaiData
+  data: RawData
 ): VulnerabilityRecord[] {
   return [...iterateNormalizedFindings(data)].map(({ record }) => record)
 }
 
-export function* iterateNormalizedFindings(data: KaiData): Generator<{
+export function* iterateNormalizedFindings(data: RawData): Generator<{
   context: FindingContext
   record: VulnerabilityRecord
 }> {
@@ -316,7 +316,7 @@ export function* iterateNormalizedFindings(data: KaiData): Generator<{
   }
 }
 
-export function validateImageMetadata(data: KaiData): void {
+export function validateImageMetadata(data: RawData): void {
   for (const group of Object.values(data.groups)) {
     for (const repo of Object.values(group.repos)) {
       for (const image of Object.values(repo.images)) {
@@ -365,9 +365,9 @@ export function collectFindingStats(
     cves.add(record.cve)
     severity[record.severity] += 1
 
-    if (record.kaiStatus === KAI_STATUS_MANUAL_NO_RISK) {
+    if (record.hiveStatus === HIVE_STATUS_MANUAL_NO_RISK) {
       manualNorisk += 1
-    } else if (record.kaiStatus === KAI_STATUS_AI_NO_RISK) {
+    } else if (record.hiveStatus === HIVE_STATUS_AI_NO_RISK) {
       aiNorisk += 1
     } else {
       untriaged += 1
@@ -431,7 +431,7 @@ export function validateFindingStats(
   assert(
     stats.manualNorisk + stats.aiNorisk + stats.untriaged ===
       stats.totalRecords,
-    `kaiStatus breakdown must sum to total records`
+    `hiveStatus breakdown must sum to total records`
   )
 
   if (!expected) return

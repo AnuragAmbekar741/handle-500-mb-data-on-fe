@@ -17,12 +17,12 @@ import {
 describe("findings-filter-url", () => {
   it("parses comma-separated filter params", () => {
     const params = new URLSearchParams(
-      "severity=medium,high&owner=system&kaiStatus=untriaged"
+      "severity=medium,high&owner=system&hiveStatus=untriaged"
     )
 
     expect(parseFindingsFiltersFromSearchParams(params)).toEqual({
       severity: ["medium", "high"],
-      kaiStatus: ["untriaged"],
+      hiveStatus: ["untriaged"],
       riskFactors: [],
       fixStatus: [],
       owner: ["system"],
@@ -39,7 +39,7 @@ describe("findings-filter-url", () => {
 
     expect(parseFindingsFiltersFromSearchParams(params)).toEqual({
       severity: ["medium"],
-      kaiStatus: [],
+      hiveStatus: [],
       riskFactors: [],
       fixStatus: [],
       owner: [],
@@ -56,7 +56,7 @@ describe("findings-filter-url", () => {
 
     expect(parseFindingsFiltersFromSearchParams(params)).toEqual({
       severity: [],
-      kaiStatus: [],
+      hiveStatus: [],
       riskFactors: [],
       fixStatus: [],
       owner: [],

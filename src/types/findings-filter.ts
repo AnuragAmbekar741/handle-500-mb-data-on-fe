@@ -2,7 +2,7 @@ import type { Owner, Severity } from "@/types/vulnerability/vulnerability"
 
 export type FilterCategoryId =
   | "severity"
-  | "kaiStatus"
+  | "hiveStatus"
   | "riskFactors"
   | "fixStatus"
   | "owner"
@@ -10,7 +10,7 @@ export type FilterCategoryId =
   | "packageName"
   | "published"
 
-export type KaiStatusFilter = "manual-norisk" | "ai-norisk" | "untriaged"
+export type HiveStatusFilter = "manual-norisk" | "ai-norisk" | "untriaged"
 
 export type FixStatusFilter = "open" | "fixed"
 
@@ -18,7 +18,7 @@ export type ArrayFilterCategoryId = FilterCategoryId
 
 export type FindingsFiltersValue = {
   severity: Severity[]
-  kaiStatus: KaiStatusFilter[]
+  hiveStatus: HiveStatusFilter[]
   riskFactors: string[]
   fixStatus: FixStatusFilter[]
   owner: Owner[]
@@ -29,7 +29,7 @@ export type FindingsFiltersValue = {
 
 export const EMPTY_FINDINGS_FILTERS: FindingsFiltersValue = {
   severity: [],
-  kaiStatus: [],
+  hiveStatus: [],
   riskFactors: [],
   fixStatus: [],
   owner: [],

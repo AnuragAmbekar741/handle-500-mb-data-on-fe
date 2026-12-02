@@ -1,6 +1,6 @@
 # ui_demo.json — Data Reference
 
-> Concise reference for the Kai vulnerability dataset: structure, glossary, cleaning, and preprocessing.
+> Concise reference for the vulnerability dataset: structure, glossary, cleaning, and preprocessing.
 
 **Source file:** `public/ui_demo.json` (move to `data/raw/ui_demo.json` for production — see [Preprocessing](#preprocessing-strategy))
 
@@ -21,7 +21,7 @@
 | Vulnerability findings          | **236,656**                                  |
 | Unique CVE IDs                  | **2,713**                                    |
 | Duplicate CVE within same image | 43,089 (same CVE, different package)         |
-| `kaiStatus` present             | 12.3% (17,046 manual + 11,959 AI)            |
+| `hiveStatus` present             | 12.3% (17,046 manual + 11,959 AI)            |
 | Severity                        | medium 54%, low 26%, high 19%, critical 0.7% |
 
 **Important:** A _finding_ is not the same as a _CVE_. One CVE can appear thousands of times across images and packages. Do not dedupe findings unless you are explicitly aggregating by CVE.
@@ -120,14 +120,14 @@ Image keys are **version tags**. `image.name` is the full registry URI (e.g. `qu
 }
 ```
 
-**kaiStatus example (manual triage):**
+**hiveStatus example (manual triage):**
 
 ```json
 {
   "cve": "CVE-2015-1283",
   "severity": "high",
   "cvss": 6.8,
-  "kaiStatus": "invalid - norisk",
+  "hiveStatus": "invalid - norisk",
   "packageName": "python",
   "packageVersion": "2.7.5",
   "status": "fixed in 44.0.2403.89",
@@ -135,14 +135,14 @@ Image keys are **version tags**. `image.name` is the full registry URI (e.g. `qu
 }
 ```
 
-**kaiStatus example (AI triage):**
+**hiveStatus example (AI triage):**
 
 ```json
 {
   "cve": "CVE-2015-1283",
   "severity": "high",
   "cvss": 6.8,
-  "kaiStatus": "ai-invalid-norisk",
+  "hiveStatus": "ai-invalid-norisk",
   "packageName": "python",
   "packageVersion": "2.7.5",
   "status": "fixed in 44.0.2403.89",
@@ -194,7 +194,7 @@ Pre-computed rollups at the image level. Summing across all images reproduces da
 | `noAIRiskMediumVulns`   | `number` | AI norisk, medium severity                             |
 | `noAIRiskLowVulns`      | `number` | AI norisk, low severity                                |
 
-**Metadata vs per-record `kaiStatus`:** `metadata.noAIRiskVulns` sum (11,959) matches per-record `kaiStatus === "ai-invalid-norisk"` exactly. `metadata.noriskVulns` sum (17,944) is ~898 higher than per-record `kaiStatus === "invalid - norisk"` (17,046). **Use per-record `kaiStatus` for filters**; use metadata for fast dashboard hints only.
+**Metadata vs per-record `hiveStatus`:** `metadata.noAIRiskVulns` sum (11,959) matches per-record `hiveStatus === "ai-invalid-norisk"` exactly. `metadata.noriskVulns` sum (17,944) is ~898 higher than per-record `hiveStatus === "invalid - norisk"` (17,046). **Use per-record `hiveStatus` for filters**; use metadata for fast dashboard hints only.
 
 ### Vulnerability fields
 
@@ -215,7 +215,7 @@ Pre-computed rollups at the image level. Summing across all images reproduces da
 | `owner`           | `string`                 | 100%     | `"system"` (base image) or `"user"` (app layer)      |
 | `applicableRules` | `string[]`               | 100%     | Version constraint rules (e.g. `["<5.3.34"]`)        |
 | `layerTime`       | `string`                 | 100%     | Layer creation time; 9,895 use sentinel `1970-01-01` |
-| `kaiStatus`       | `string`                 | 12.3%    | Triage label — see [Glossary](#glossary)             |
+| `hiveStatus`       | `string`                 | 12.3%    | Triage label — see [Glossary](#glossary)             |
 | `advisoryType`    | `string`                 | 100%     | Always empty — safe to strip                         |
 | `cause`           | `string`                 | 100%     | Always empty — safe to strip                         |
 | `exploit`         | `string`                 | 100%     | Always empty — safe to strip                         |
@@ -270,7 +270,7 @@ Common Vulnerability Scoring System — numeric score from 0 to 10 indicating ex
 
 Scanner-derived boolean tags describing exploit characteristics (e.g. `"Has fix"`, `"Remote execution"`). Stored as dict keys with empty object values. Used for bar charts and filter predicates.
 
-### kaiStatus
+### hiveStatus
 
 Manual or AI triage outcome marking a finding as a false positive. Only 12.3% of records have this field. Two values drive the app's Analysis modes:
 
@@ -279,7 +279,7 @@ Manual or AI triage outcome marking a finding as a false positive. Only 12.3% of
 | `"invalid - norisk"`  | Manually reviewed — no real risk | Excluded by **Analysis** button    |
 | `"ai-invalid-norisk"` | AI-reviewed — no real risk       | Excluded by **AI Analysis** button |
 
-Records without `kaiStatus` are untriaged and pass both filters.
+Records without `hiveStatus` are untriaged and pass both filters.
 
 ### owner
 
@@ -329,14 +329,14 @@ Stripping the 6 empty fields plus `description` from a flat export reduces outpu
 | `description`                                     | ~11,028 records contain literal `u00a0` artifacts | Decode unicode escapes on ingest                        |
 | `layerTime`                                       | 9,895 records use `1970-01-01 00:00:00` sentinel  | Treat as `null` / omit                                  |
 | `fixDate`                                         | 2,894 empty strings                               | Treat as optional (`undefined`)                         |
-| `kaiStatus`                                       | Missing on 87.7% of records                       | Leave `undefined`; do not default to a value            |
+| `hiveStatus`                                       | Missing on 87.7% of records                       | Leave `undefined`; do not default to a value            |
 
 ### Do NOT remove
 
 | Pattern                       | Why keep it                                                                |
 | ----------------------------- | -------------------------------------------------------------------------- |
 | Duplicate CVEs in same image  | 20,993 image-CVE pairs span multiple packages — each is a distinct finding |
-| Missing `kaiStatus`           | Expected; 87.7% of records are untriaged, not corrupt                      |
+| Missing `hiveStatus`           | Expected; 87.7% of records are untriaged, not corrupt                      |
 | CVSS = 0                      | 1,271 informational/unscored entries — valid data                          |
 | Images with 0 vulnerabilities | 5 clean images — valid inventory entries                                   |
 
@@ -360,8 +360,8 @@ assert(
 )
 
 // Metadata AI norisk matches per-record count
-assert(metadata.noAIRiskVulns.sum === kaiStatusAiInvalidCount) // exact match
-// Manual norisk metadata may differ by ~898 — prefer per-record kaiStatus
+assert(metadata.noAIRiskVulns.sum === hiveStatusAiInvalidCount) // exact match
+// Manual norisk metadata may differ by ~898 — prefer per-record hiveStatus
 ```
 
 ---
@@ -397,7 +397,7 @@ Follow [overview-implementation.md](./overview-implementation.md).
 
 **Per-vulnerability fields to read (overview only):**
 
-`cve`, `severity`, `kaiStatus`, `riskFactors`, `published`
+`cve`, `severity`, `hiveStatus`, `riskFactors`, `published`
 
 **Fast path for severity KPIs:** use `image.metadata` counts (validated exact match).
 
@@ -422,7 +422,7 @@ interface VulnerabilityRecord {
   cve: string
   severity: Severity
   cvss: number
-  kaiStatus?: KaiStatus
+  hiveStatus?: HiveStatus
   riskFactors: string[]
   published: Date
   fixDate?: Date
@@ -440,13 +440,13 @@ interface VulnerabilityRecord {
   imageVersion: string
 }
 
-type KaiStatus = "invalid - norisk" | "ai-invalid-norisk"
+type HiveStatus = "invalid - norisk" | "ai-invalid-norisk"
 type Severity = "critical" | "high" | "medium" | "low"
 ```
 
 **Stable ID:** composite key `{group}:{repo}:{imageVersion}:{cve}:{packageName}:{packageVersion}` or a hash thereof.
 
-**Build indexes** for O(1) filter lookups: `severity`, `kaiStatus`, `cve`, `published`, `riskFactors`, `packageType`, `owner`, composite filter keys.
+**Build indexes** for O(1) filter lookups: `severity`, `hiveStatus`, `cve`, `published`, `riskFactors`, `packageType`, `owner`, composite filter keys.
 
 **Delivery options (ranked):**
 
@@ -461,11 +461,11 @@ type Severity = "critical" | "high" | "medium" | "low"
 ```typescript
 // Analysis — exclude manual false positives
 const passesAnalysis = (v: VulnerabilityRecord) =>
-  v.kaiStatus !== "invalid - norisk"
+  v.hiveStatus !== "invalid - norisk"
 
 // AI Analysis — exclude AI false positives
 const passesAiAnalysis = (v: VulnerabilityRecord) =>
-  v.kaiStatus !== "ai-invalid-norisk"
+  v.hiveStatus !== "ai-invalid-norisk"
 ```
 
 Buttons can be combined. Pre-compute `filterBaselines` during offline preprocess:
@@ -498,7 +498,7 @@ Buttons can be combined. Pre-compute `filterBaselines` during offline preprocess
 | high     | 45,841  | 19.4%   |
 | critical | 1,773   | 0.7%    |
 
-### kaiStatus distribution
+### hiveStatus distribution
 
 | Status                  | Count   | Percent |
 | ----------------------- | ------- | ------- |
@@ -506,7 +506,7 @@ Buttons can be combined. Pre-compute `filterBaselines` during offline preprocess
 | `invalid - norisk`      | 17,046  | 7.2%    |
 | `ai-invalid-norisk`     | 11,959  | 5.1%    |
 
-47 unique CVE IDs carry more than one `kaiStatus` value across different findings.
+47 unique CVE IDs carry more than one `hiveStatus` value across different findings.
 
 ### Owner distribution
 

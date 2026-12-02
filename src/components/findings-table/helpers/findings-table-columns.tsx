@@ -5,9 +5,9 @@ import { FindingHoverCard } from "@/components/findings-table/hover-card/Finding
 import { CveDetailCard } from "@/components/findings-table/hover-card/helpers/cve-detail-card"
 import { formatPublished } from "@/components/findings-table/helpers/format-published"
 import {
-  KAI_STATUS_LABELS,
-  UNTRIAGED_KAI_STATUS_BADGE_CLASS,
-  UNTRIAGED_KAI_STATUS_LABEL,
+  HIVE_STATUS_LABELS,
+  UNTRIAGED_HIVE_STATUS_BADGE_CLASS,
+  UNTRIAGED_HIVE_STATUS_LABEL,
   SEVERITY_CONFIG,
 } from "@/components/findings-table/helpers/severity-styles"
 import { Badge } from "@/components/ui/badge"
@@ -111,24 +111,24 @@ export const findingsTableColumns = [
       </span>
     ),
   }),
-  columnHelper.accessor("kaiStatus", {
-    header: "KAI Status",
+  columnHelper.accessor("hiveStatus", {
+    header: "Hive Status",
     cell: ({ getValue }) => {
-      const kaiStatus = getValue()
-      if (!kaiStatus) {
+      const hiveStatus = getValue()
+      if (!hiveStatus) {
         return (
           <Badge
             variant="outline"
-            className={UNTRIAGED_KAI_STATUS_BADGE_CLASS}
+            className={UNTRIAGED_HIVE_STATUS_BADGE_CLASS}
           >
-            {UNTRIAGED_KAI_STATUS_LABEL}
+            {UNTRIAGED_HIVE_STATUS_LABEL}
           </Badge>
         )
       }
 
       return (
         <Badge variant="outline" className="text-ink-muted">
-          {KAI_STATUS_LABELS[kaiStatus]}
+          {HIVE_STATUS_LABELS[hiveStatus]}
         </Badge>
       )
     },

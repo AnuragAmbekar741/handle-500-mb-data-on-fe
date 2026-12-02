@@ -4,7 +4,7 @@ How data flows through each route — preprocessing, runtime reads, and storage 
 
 ## Overview
 
-- This is a frontend-only SPA. The raw `data/kai-data.json` export never ships to the browser.
+- This is a frontend-only SPA. The raw `data/raw-data.json` export never ships to the browser.
 - Build scripts turn that file into static assets under `public/data/`.
 - **Findings** hydrates NDJSON chunks into IndexedDB for local querying. **Analytics**, **CVE detail**, and **Compare** read precomputed JSON files directly.
 - Regenerate everything with `npm run generate:all` when the source data changes.
@@ -105,8 +105,8 @@ Computed at build time and stored on every record.
 
 ### IndexedDB storage
 
-- Database name: **kai-vulnerabilities** (Dexie).
-- **findings** table — one row per record, indexed on severity, kaiStatus, cve, packageName, packageType, owner, published, cvss, criticalScore, displayOrder, riskFactors (multi-entry), and a compound severity+kaiStatus index.
+- Database name: **vulnerability-findings** (Dexie).
+- **findings** table — one row per record, indexed on severity, hiveStatus, cve, packageName, packageType, owner, published, cvss, criticalScore, displayOrder, riskFactors (multi-entry), and a compound severity+hiveStatus index.
 - **Default view** (no filters or search): paginate with `orderBy("displayOrder")` — uses the preprocess sort, very fast.
 - **Filtered view**: pick the best single index (packageName beats severity beats owner, and so on), apply remaining filters in memory, then re-sort the filtered set by criticalScore and published date.
 - **criticalScore** powers both the default critical-first order and the "most critical" row highlight (threshold 80).

@@ -9,8 +9,8 @@ import type {
   KpiScope,
   VariantKey,
 } from "../src/types/analytics/analytics"
-import { buildAnalyticsFromKaiData } from "./lib/analytics-from-kai-data"
-import { assert, type KaiData } from "./lib/flatten-vulnerabilities"
+import { buildAnalyticsFromRawData } from "./lib/analytics-from-raw-data"
+import { assert, type RawData } from "./lib/flatten-vulnerabilities"
 
 const VARIANT_KEYS: VariantKey[] = [
   "all",
@@ -160,11 +160,11 @@ function validateAnalytics(data: AnalyticsResponse) {
 }
 
 const root = dirname(fileURLToPath(import.meta.url))
-const inputPath = join(root, "../data/kai-data.json")
+const inputPath = join(root, "../data/raw-data.json")
 const outputPath = join(root, "../public/data/analytics/analytics.json")
 
-const kaiData = JSON.parse(readFileSync(inputPath, "utf8")) as KaiData
-const analytics = buildAnalyticsFromKaiData(kaiData)
+const rawData = JSON.parse(readFileSync(inputPath, "utf8")) as RawData
+const analytics = buildAnalyticsFromRawData(rawData)
 
 validateAnalytics(analytics)
 

@@ -13,7 +13,7 @@ export function getCategorySelectionCount(
 export function getActiveFilterCount(value: FindingsFiltersValue): number {
   return (
     value.severity.length +
-    value.kaiStatus.length +
+    value.hiveStatus.length +
     value.riskFactors.length +
     value.fixStatus.length +
     value.owner.length +

@@ -230,7 +230,7 @@ export const TriageByYearChart = memo(function TriageByYearChart({
 
       <p className="text-caption text-ink-subtle">
         This compares triage outcomes, not agreement, because each finding has
-        one kaiStatus value.
+        one hiveStatus value.
       </p>
     </div>
   )
