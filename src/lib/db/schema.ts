@@ -9,6 +9,7 @@ export type HydrationMeta = {
   version: number
   hydratedAt: string
   totalRecords: number
+  lastCompletedChunk: number
 }
 
 class VulnerabilityDatabase extends Dexie {

@@ -330,4 +330,36 @@ describe("hydrateDatabase", () => {
     const meta = await db.hydrationMeta.get(HYDRATION_META_ID)
     expect(meta?.version).toBe(2)
   })
+
+  it("resumes from persisted chunk across a reload without clearing or re-fetching earlier chunks", async () => {
+    vi.mocked(getManifest).mockResolvedValue(testManifest)
+
+    // Phase 1: partial hydration that fails on chunk 3 (seed + chunk-002 land).
+    failAtChunkNumber = 3
+    await expect(
+      hydrateDatabase({ seedRecords: [seedRecord] })
+    ).rejects.toThrow("Simulated chunk failure")
+    expect(await db.findings.count()).toBe(3)
+
+    // Progress for chunk-002 was persisted durably to IndexedDB.
+    const partialMeta = await db.hydrationMeta.get(HYDRATION_META_ID)
+    expect(partialMeta?.lastCompletedChunk).toBe(2)
+
+    // Phase 2: simulate a page reload — module memory is wiped, the DB survives.
+    resetHydrationModuleState()
+    failAtChunkNumber = null
+    vi.mocked(fetch).mockClear()
+
+    // Fresh load with no startFromChunk — should resume from persisted meta.
+    await hydrateDatabase({ seedRecords: [seedRecord] })
+
+    expect(await db.findings.count()).toBe(4)
+
+    // Only chunk-003 was fetched on resume; chunk-002 was NOT re-downloaded.
+    const fetchedFiles = vi
+      .mocked(fetch)
+      .mock.calls.map((call) => String(call[0]).split("/").pop())
+    expect(fetchedFiles).toContain("chunk-003.ndjson")
+    expect(fetchedFiles).not.toContain("chunk-002.ndjson")
+  })
 })
